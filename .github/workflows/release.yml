@@ -55,8 +55,8 @@ jobs:
         with:
           node-version: '24'
       - run: ./build.sh
-      # Finder preserves bundle metadata; a plain zip of the .app breaks code-signing on download.
-      - run: ditto -c -k --sequesterRsrc --keepParent 拾页.app Shiye-macOS-arm64.zip
+      # Info-ZIP sets the UTF-8 name flag; ditto omits it and Finder would unzip 拾页.app as mojibake.
+      - run: zip -r -X Shiye-macOS-arm64.zip 拾页.app
       - uses: actions/upload-artifact@v4
         with:
           name: Shiye-macOS
