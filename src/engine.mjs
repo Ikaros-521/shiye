@@ -3,6 +3,8 @@ import {win,jsonEntries} from './windows.mjs'
 import {createSession} from './native-session.mjs'
 import {backup,inspect,restore} from './backup.mjs'
 import {loadIndex,codexHome,archiveId} from './codex-index.mjs'
+import {loadZCode,zcodeKey} from './zcode-index.mjs'
+import {loadWorkBuddy} from './workbuddy-index.mjs'
 import {openArchive,relocate} from './storage.mjs'
 import {t,notice,Notice,formatDate,categoryLabel,imageText} from './ui/i18n.mjs'
 import {DatabaseSync} from 'node:sqlite'
@@ -14,10 +16,13 @@ import {createHash} from 'node:crypto'
 import {parseConversation} from './vendor/adapters/chatgpt/adapter.ts'
 import {parseGeminiExport} from './vendor/adapters/gemini/adapter.ts'
 import {parseRolloutFile} from './vendor/adapters/codex/adapter.ts'
+import {parseSessionFile} from './vendor/adapters/workbuddy/adapter.ts'
 import {isSystemContext} from './vendor/adapters/types/first-message.ts'
 
 process.umask(0o077)
-const profiles={codex:'Codex',gemini:'Gemini',chatgpt:'ChatGPT'}
+const profiles={codex:'Codex',zcode:'ZCode',workbuddy:'WorkBuddy',gemini:'Gemini',chatgpt:'ChatGPT'}
+// Tools whose conversations Shiye reads from this computer; each stamps its own last sync time.
+const local=['codex','zcode','workbuddy']
 const db=openArchive()
 db.exec(`PRAGMA busy_timeout=10000; PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS threads(id TEXT PRIMARY KEY,source TEXT,title TEXT,stamp INTEGER,notes TEXT,star INTEGER DEFAULT 0,model TEXT);
@@ -33,6 +38,8 @@ const all=(sql,...a)=>db.prepare(sql).all(...a)
 const get=(sql,...a)=>db.prepare(sql).get(...a)
 const pref=k=>get('SELECT v FROM prefs WHERE k=?',k)?.v
 const set=(k,v)=>run('INSERT OR REPLACE INTO prefs VALUES (?,?)',k,String(v))
+// The most recent sync of any local tool drives the auto-sync timer.
+const lastSync=()=>Math.max(...local.map(k=>Number(pref(k)||0)))
 const digest=x=>createHash('sha256').update(x).digest('hex').slice(0,32)
 const label=x=>String(x||'').replace(/\s+/g,' ').trim().slice(0,120)
 function clean(m){
@@ -114,15 +121,17 @@ function fileStamp(path){
  const stat=fs.statSync(path)
  return stat.mtimeMs+'-'+stat.size
 }
+// Reasons are keys; `list` renders them in the language of whoever reads the report.
+function issue(stats,name,reason){
+ stats.failed++
+ if(stats.report.issues.length<25)stats.report.issues.push({name,reason})
+}
 async function syncCodex(stats){
  const index=loadIndex()
  const {threads}=index
  reclassify(index)
- const report=stats.report={internal:0,aborted:0,empty:0,issues:[],warning:index.warning}
- function issue(name,reason){
-  stats.failed++
-  if(report.issues.length<25)report.issues.push({name,reason})
- }
+ const report=stats.report
+ report.warning=index.warning
  let count=0
  for(const sub of ['sessions','archived_sessions']){
   const path=join(codexHome,sub)
@@ -139,11 +148,10 @@ async function syncCodex(stats){
     if(get('SELECT stamp FROM files WHERE path=?',full)?.stamp===stamp){stats.same++;continue}
     c=await parseRolloutFile(full,threads,undefined,info)
    }catch(e){
-    // Reasons are keys; `list` renders them in the language of whoever reads the report.
-    issue(f.name,['EACCES','EPERM'].includes(e.code)?'issue.permission':e.code==='ENOENT'?'issue.moved':full.endsWith('.zst')?'issue.compressed':'issue.read')
+    issue(stats,f.name,['EACCES','EPERM'].includes(e.code)?'issue.permission':e.code==='ENOENT'?'issue.moved':full.endsWith('.zst')?'issue.compressed':'issue.read')
     continue
    }
-   if(info.malformed||!info.recognized){issue(f.name,'issue.incomplete');continue}
+   if(info.malformed||!info.recognized){issue(stats,f.name,'issue.incomplete');continue}
    const group=index.classify(info.meta)
    if(group.bucket==='aux'&&group.label==='内部审核'){report.internal++;continue}
    if(!save(c,'codex',stats)){
@@ -157,16 +165,56 @@ async function syncCodex(stats){
    run('INSERT OR REPLACE INTO files VALUES(?,?)',full,stamp)
   }
  }
- if(!count)throw notice('error.noCodex')
+ if(!count)return false
  if(!index.warning&&threads.size)set('grouped',1)
- set('syncReport',JSON.stringify(stats))
+ return true
+}
+// ZCode's session row changes whenever a turn is added, so its update time is the change stamp.
+function syncZCode(stats){
+ const store=loadZCode()
+ if(!store)return false
+ try{
+  for(const s of store.sessions){
+   const stamp=String(s.updated),path=zcodeKey(s.id)
+   if(get('SELECT stamp FROM files WHERE path=?',path)?.stamp===stamp){stats.same++;continue}
+   let messages
+   try{messages=store.read(s.id).messages}catch{issue(stats,s.id,'issue.read');continue}
+   const model=messages.findLast(m=>m.role==='assistant'&&m.model)?.model
+   if(!save({externalId:s.id,title:s.title,createdAt:s.created,updatedAt:s.updated,model,messages},'zcode',stats))continue
+   run('INSERT OR REPLACE INTO files VALUES(?,?)',path,stamp)
+  }
+ }finally{store.close()}
+ return true
+}
+// Thinking and tool calls stay in WorkBuddy; the archive keeps the question and answer text.
+async function syncWorkBuddy(stats){
+ const store=loadWorkBuddy()
+ if(!store)return false
+ try{
+  for(const [id,file] of store.files){
+   const row=store.rows.get(id)
+   // Deleted sessions and scheduled runs are not conversations the user had.
+   if(row?.deleted_at||row?.is_background_automation)continue
+   let stamp
+   try{stamp=fileStamp(file)}catch{issue(stats,id,'issue.moved');continue}
+   if(get('SELECT stamp FROM files WHERE path=?',file)?.stamp===stamp){stats.same++;continue}
+   let c
+   try{c=await parseSessionFile(file)}catch{issue(stats,id,'issue.read');continue}
+   if(!c)continue
+   c={...c,title:row?.custom_title||row?.title||c.title,updatedAt:Math.max(c.updatedAt||0,row?.updated_at||0),model:c.model||row?.model||undefined,
+    messages:c.messages.map(m=>m.parts?.some(p=>p.type==='thinking')?{...m,parts:m.parts.filter(p=>p.type!=='thinking')}:m)}
+   if(!save(c,'workbuddy',stats))continue
+   run('INSERT OR REPLACE INTO files VALUES(?,?)',file,stamp)
+  }
+ }finally{store.close()}
+ return true
 }
 function existing(stats){
  const file=join(homedir(),'.local','share','hstry','hstry.db')
  if(!fs.existsSync(file))throw notice('error.noHstry')
  const old=new DatabaseSync(file,{readOnly:true})
  try{
-  for(const c of old.prepare("SELECT * FROM conversations WHERE source_id IN ('codex','chatgpt','gemini')").iterate()){
+  for(const c of old.prepare("SELECT * FROM conversations WHERE source_id IN ('codex','workbuddy','chatgpt','gemini')").iterate()){
    const messages=old.prepare("SELECT role,content,parts_json,created_at FROM messages WHERE conversation_id=? ORDER BY idx").all(c.id).map(m=>({...m,parts:JSON.parse(m.parts_json||'[]'),createdAt:m.created_at}))
    if(!save({externalId:c.external_id,title:c.title,createdAt:c.created_at,updatedAt:c.updated_at,messages,model:c.model},c.source_id,stats))stats.failed++
   }
@@ -200,7 +248,7 @@ async function main(a){
  case 'inspect':return inspect(a.path)
  case 'restore':return restore(db,a.path,a.digest)
  case 'move':return relocate(db,a.choice)
- case 'status':return {auto:pref('auto')==='1',last:Number(pref('codex')||0)}
+ case 'status':return {auto:pref('auto')==='1',last:lastSync()}
  case 'list':{
   const {where,args}=subset(a)
   const total=get('SELECT count(*) AS n FROM entries'+where,...args).n
@@ -216,13 +264,13 @@ async function main(a){
    const text=items.find(m=>q&&m.text.toLowerCase().includes(q))?.text||items.at(-1).text
    const i=q?Math.max(0,text.toLowerCase().indexOf(q)-28):0
    return {...r,category:categoryLabel(r.category),preview:(i?'…':'')+text.slice(i,i+Math.max(145,28+(q?.length||0))),n:items.length}
-  }),auto:pref('auto')==='1',last:Object.fromEntries(['codex','gemini','chatgpt'].map(k=>[k,Number(pref(k)||0)]))}
+  }),auto:pref('auto')==='1',last:Object.fromEntries(['codex','zcode','workbuddy','chatgpt','gemini'].map(k=>[k,Number(pref(k)||0)])),synced:lastSync()}
  }
  case 'createSession':{
   const result=createSession(a.target,a.folder,readThread(a.id))
-  if(a.target==='codex'){
+  if(local.includes(a.target)){
    // Skip the unmodified copy on the next sync. Once continued it is a new conversation.
-   try{run('INSERT OR IGNORE INTO files VALUES(?,?)',result.file,fileStamp(result.file))}
+   try{run('INSERT OR IGNORE INTO files VALUES(?,?)',a.target==='zcode'?zcodeKey(result.id):result.file,a.target==='zcode'?String(result.stamp):fileStamp(result.file))}
    catch{result.warning=t('error.duplicate')}
   }
   return result
@@ -247,11 +295,22 @@ async function main(a){
   const stats={added:0,updated:0,same:0,failed:0}
   db.exec('BEGIN IMMEDIATE')
   try{
-   if(a.action==='sync')await syncCodex(stats)
-   else if(a.action==='existing')existing(stats)
+   if(a.action==='sync'){
+    stats.report={internal:0,aborted:0,empty:0,issues:[],warning:''}
+    const found={}
+    // Each tool is read on its own, so one unreadable store does not hide the others.
+    for(const [tool,sync] of [['codex',syncCodex],['zcode',syncZCode],['workbuddy',syncWorkBuddy]]){
+     try{found[tool]=await sync(stats)}
+     catch{found[tool]=true;issue(stats,profiles[tool],'issue.read')}
+    }
+    if(!Object.values(found).some(Boolean))throw notice('error.noLocal')
+    const now=Date.now()
+    for(const tool of local)if(found[tool])set(tool,now)
+    set('syncReport',JSON.stringify(stats))
+   }else if(a.action==='existing')existing(stats)
    else for(const file of a.files){try{importFile(file,a.source,stats)}catch{stats.failed++}}
    if(a.action!=='sync'&&!stats.added&&!stats.updated&&!stats.same)throw notice(a.source==='gemini'?'error.noGemini':'error.noChats')
-   if(a.action!=='existing')set(a.action==='sync'?'codex':a.source,Date.now())
+   if(a.action==='import')set(a.source,Date.now())
    db.exec('COMMIT')
    return stats
   }catch(e){db.exec('ROLLBACK');throw e}

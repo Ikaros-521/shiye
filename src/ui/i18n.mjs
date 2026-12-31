@@ -18,8 +18,8 @@ export const messages={
    stale:"This running copy of Shiye does not support this action. Quit Shiye from the menu bar, then double-click Shiye and use the page it opens.",
    staleWin:"This running copy of Shiye does not support this action. Close the Shiye launcher window, start Shiye again and use the page it opens.",
    parse:"No conversations were recognized",noMessages:"No readable messages were found",noJson:"No conversation JSON file was found",
-   noCodex:"No Codex records were found on this computer yet. Finish a local conversation in Codex first.",
-   noHstry:"The default hstry database was not found. Sync Codex directly or import an export package.",
+   noLocal:"No Codex, ZCode or WorkBuddy records were found on this computer yet. Finish a local conversation in one of them first.",
+   noHstry:"The default hstry database was not found. Sync this computer directly or import an export package.",
    noGemini:"No Gemini Q&A was recognized. Choose the extension's JSON or a Takeout package that contains a Gemini activity JSON. HTML files and the extension package cannot be imported directly.",
    noChats:"No usable Q&A was found. Check that the platform and file match, or unpack the ZIP and choose the conversation JSON.",
    unavailable:"This action is not available",generic:"Processing failed. Please check file permissions and free space, then try again.",
@@ -32,9 +32,9 @@ export const messages={
   nav:{
    all:"All conversations",scopes:"Conversation scopes",sources:"Sources",filterPlatform:"Filter by platform",codexGroups:"Codex groups",filterGroups:"Filter by session type and project",
    add:"Add conversations",syncDetails:"Last sync details",settings:"Data & settings",migration:"Backup & migration",location:"Storage location",
-   sync:"Sync Codex",autoSyncing:"Auto-syncing",syncTitle:"Last sync {date}. Click to sync now",syncNow:"Click to sync now"
+   sync:"Sync this computer",autoSyncing:"Auto-syncing",syncTitle:"Last sync {date}. Click to sync now",syncNow:"Click to sync now"
   },
-  sync:{title:"Codex sync details",attention:"{n} files need attention",complete:"Sync complete",changed:"{added} added, {updated} updated",
+  sync:{title:"Sync details",attention:"{n} files need attention",complete:"Sync complete",changed:"{added} added, {updated} updated",
    skipped:"Skipped {internal} internal reviews, {aborted} aborted empty sessions and {empty} records without messages. These do not count as failures.",
    failedFiles:"Files not imported",first25:" (first 25)",again:"Sync again"},
   tutorial:{sync:"How to sync?",export:"How to export?",aria:"{name} {text}"},
@@ -70,9 +70,23 @@ export const messages={
     s3t:"Turn on auto-sync if you want it",s3b:"Open “{settings}” and tick “{auto}”. Shiye checks every 5 minutes while running and pauses when you quit.",
     trouble:"Click the details icon next to the sync button in the sidebar to see what was skipped and why. Records without a question and answer are skipped. Records from Shiye on another computer can be brought over with “{migration}”."
    },
+   zcode:{
+    title:"Read ZCode conversations on this computer",
+    s1t:"Use ZCode on this computer first",s1b:"ZCode saves every task on this computer as you chat. No export package is needed.",
+    s2t:"Click “{sync}”",s2b:"Shiye reads the tasks and forks of every project. Background subagent transcripts are skipped, as are tool calls and reminders; only your prompts and the replies are archived.",
+    s3t:"Continue a conversation in ZCode",s3b:"Open a conversation, click “{continue}” and choose ZCode, then choose the project folder. Shiye adds a new task to ZCode; open the project in ZCode to see it.",
+    trouble:"Click the details icon next to the sync button in the sidebar to see what was skipped and why. After a ZCode update, sync again. Records from Shiye on another computer can be brought over with “{migration}”."
+   },
+   workbuddy:{
+    title:"Read WorkBuddy conversations on this computer",
+    s1t:"Use WorkBuddy on this computer first",s1b:"WorkBuddy keeps each conversation on this computer after you send a message. No export package is needed.",
+    s2t:"Click “{sync}”",s2b:"Shiye reads the conversations of every workspace. Scheduled automations, subagent transcripts, tool calls and thinking are skipped; only your prompts and the replies are archived.",
+    s3t:"Continue a conversation in WorkBuddy",s3b:"Open a conversation, click “{continue}” and choose WorkBuddy, then choose the project folder. Shiye adds a new conversation to the WorkBuddy list of that workspace.",
+    trouble:"Deleted conversations are not read. If the list looks incomplete, open WorkBuddy once so that it finishes saving, then sync again. Records from Shiye on another computer can be brought over with “{migration}”."
+   },
    export:{
     name:"Export & migration",title:"Export conversations from Shiye or move the archive",
-    s1t:"Continue a conversation",s1b:"For the Gemini app you can download a compatible ZIP or copy the Q&A into a new conversation. For Codex or Claude Code, choose the project folder. Once created, the same session opens in the Codex app or the terminal. Original Codex sessions already on this computer can be opened directly.",
+    s1t:"Continue a conversation",s1b:"For the Gemini app you can download a compatible ZIP or copy the Q&A into a new conversation. For Codex, ZCode, WorkBuddy or Claude Code, choose the project folder. Codex and Claude Code then open the same session in the app or terminal; ZCode and WorkBuddy list the copy in their apps. Original Codex sessions already on this computer can be opened directly.",
     s2t:"Save one conversation",s2b:"Open the conversation and click the export icon at the top right of the text. The browser downloads a readable Markdown file (.md).",
     s3t:"Export a platform or project in bulk",s3b:"Choose a source or project on the left, or search for a keyword. Click “{bulk}” at the top right, check the count and download the ZIP. Only conversations in the current filter are exported.",
     s4t:"Export a full backup when changing computers",s4b:"On the original computer, click “{migration}” → “{export}”. Bring the <code>.shiye</code> file to the new computer, open Shiye, and click “{restore}” or “{migration}”, then choose the file and check the preview.",
@@ -108,12 +122,15 @@ export const messages={
    body:"Saves the Q&A text as a new local session and keeps the original conversation. Tool calls, attachments and project files are not carried over. Continue only in trusted projects.",
    chooseFolder:"Choose project folder",projectFolder:"Project folder",create:"Create session",rechoose:"Choose again",picking:"Choose a project in the system window…",creating:"Creating the session…",created:"{name} session created",
    codexSame:"The desktop app and the terminal can open the same local session.",claudeOpen:"Open this project in Claude Code, or run the command below in the project's terminal.",
+   zcodeOpen:"Shiye added a new task to ZCode. Open this project folder in ZCode to find it; if it does not appear, restart ZCode.",
+   workbuddyOpen:"Shiye added a new conversation to WorkBuddy for this workspace. Reopen WorkBuddy to find it; if it does not appear, restart WorkBuddy.",
    openCodex:"Open in the Codex app",terminalCommand:"Terminal command",showFile:"Show the session file location",copyCommand:"Copy command",continueTerminal:"Continue in terminal",
    commandCopied:"Resume command copied.",openingTerminal:"Opening the terminal…",terminalOpened:"The terminal was asked to open. If it says the command is not found, install the {name} command-line tool first.",
    openingCodex:"Opening the Codex app…",codexOriginal:"The Codex app was asked to open the original session.",
    codexNew:"The Codex app was asked to open the new session. If it does not appear, click “{terminal}”.",
-   changed:"The project location has changed.",projectInvalid:"The project folder is not available. Please choose it again.",chooseTarget:"Please choose Codex or Claude Code.",
+   changed:"The project location has changed.",projectInvalid:"The project folder is not available. Please choose it again.",chooseTarget:"Please choose a target tool.",
    projectChanged:"The project location has changed. Please choose it again.",noUserMessage:"This conversation has no valid user message, so a session cannot be created.",
+   toolMissing:"{name} has not saved any conversations on this computer yet. Finish a conversation in {name} first, then choose the folder again.",
    saveFailed:"The session could not be saved. Check the session directory permissions and disk space of the target tool."
   },
   migration:{
@@ -122,9 +139,9 @@ export const messages={
    export:"Export backup",restoreTitle:"Restore on this computer",
    restoreBody:"Choose a .shiye file exported by Shiye. Preview it before confirming; the storage location on this computer stays the same after restoring.",
    chooseBackup:"Choose backup file",packing:"Packing and checking all records…",backupReady:"Backup ready. Check your browser's downloads to confirm it was saved.",checking:"Checking the backup file…",
-   confirmTitle:"Confirm restore",backupTime:"Backup time {date}",conversations:"Conversations",aux:"Background records",favorites:"Favorites",projects:"Projects",autoSync:"Auto-sync Codex",on:"On",off:"Off",
+   confirmTitle:"Confirm restore",backupTime:"Backup time {date}",conversations:"Conversations",aux:"Background records",favorites:"Favorites",projects:"Projects",autoSync:"Auto-sync",on:"On",off:"Off",
    replaceBody:"Restoring replaces the {n} records and settings currently on this computer. Shiye first saves a pre-restore backup in the current archive folder.",
-   freshBody:"Restoring writes all records and settings from the backup to this computer.",autoNote:" After restoring, Codex records on this computer are read automatically.",
+   freshBody:"Restoring writes all records and settings from the backup to this computer.",autoNote:" After restoring, the Codex, ZCode and WorkBuddy records on this computer are read automatically.",
    replace:"Replace and restore",confirm:"Restore",restoring:"Restoring, keep Shiye running…",doneTitle:"Restore complete",
    doneBody:"Restored {stored} records, {stars} favorites and {projects} projects.",previous:"Backup before restore",view:"View conversations",preRestoreFile:"Shiye-before-restore-"
   },
@@ -134,7 +151,7 @@ export const messages={
   unit:{records:"{n} records",projects:"{n} projects"},
   settings:{
    title:"Data & settings",location:"Storage location",openFolder:"Open folder",reveal:"Show in Finder",change:"Change location…",reconnect:"Reconnect",
-   auto:"Auto-sync Codex",autoHint:"Checks this computer for new conversations every 5 minutes while Shiye is running.",
+   auto:"Auto-sync this computer",autoHint:"Checks this computer for new conversations every 5 minutes while Shiye is running.",
    existing:"Import from an existing hstry library",existingHint:"Copies conversations into Shiye and keeps the original library.",import:"Import",
    unavailable:"The archive cannot be opened right now. Check the storage device and file permissions, then try again after reconnecting.",
    info:"{n} records · Favorites and sync settings are stored in this file too. Exported files are saved by the browser.",pickFolder:"Choose a folder in the system window.",
@@ -144,15 +161,15 @@ export const messages={
    confirmChange:"Confirm change",moving:"Copying and checking, keep Shiye running…",moved:"Location changed and verified, {n} conversations in total. The original file was kept.",back:"Back to settings"
   },
   process:{
-   syncing:"Syncing Codex conversations on this computer…",importing:"Importing {name} · {i} / {n}",importingLibrary:"Importing the existing library…",
-   syncDone:"Sync complete, {added} added, {updated} updated",syncLatest:"Codex conversations are up to date",importPartial:"{added} added, {updated} updated, {failed} not imported.",
+   syncing:"Syncing Codex, ZCode and WorkBuddy conversations on this computer…",importing:"Importing {name} · {i} / {n}",importingLibrary:"Importing the existing library…",
+   syncDone:"Sync complete, {added} added, {updated} updated",syncLatest:"Local conversations are up to date",importPartial:"{added} added, {updated} updated, {failed} not imported.",
    latest:"Already up to date",failedSuffix:", {n} could not be imported. Please check the files.",opening:"The archive is opening, please wait.",viewGuide:"View guide"
   },
-  welcome:{title:"Keep your AI conversations together",body:"Paste or import Gemini files, import ChatGPT exports, or sync Codex directly.",guide:"Import and export guide",restore:"Restore from backup"},
+  welcome:{title:"Keep your AI conversations together",body:"Paste or import Gemini files, import ChatGPT exports, or sync Codex, ZCode and WorkBuddy directly.",guide:"Import and export guide",restore:"Restore from backup"},
   add:{title:"Add conversations",hint:"First time here? Open the guide next to a platform and follow the steps to get the files."},
   empty:{
    noMatch:"No matching conversations",noFavorites:"No favorites yet",noBucket:"No {label} yet",noSource:"No {name} conversations yet",shorter:"Try a shorter keyword.",
-   syncHint:"Sync Codex to check for new conversations.",starHint:"Click the star at the top of a conversation to add it here.",codexHint:"Click the button below to read the records on this computer.",
+   syncHint:"Sync to check for new conversations.",starHint:"Click the star at the top of a conversation to add it here.",codexHint:"Click the button below to read the records on this computer.",
    geminiHint:"Export conversations with the Shiye browser extension, then choose the JSON file it generated.",exportHint:"Export your chats from {name} first, then import the ZIP or JSON file.",
    clear:"Clear search",browseAll:"Browse all conversations"
   },
@@ -188,6 +205,7 @@ export const messages={
    moveFailed:"The location could not be switched. Check the folder permissions and free space. The original archive has been kept."
   },
   codex:{indexWarning:"The full Codex project list cannot be read right now. Sync again later.",originalMissing:"The original session to open was not found on this computer. Choose the project folder to create a new session copy.",invalidId:"Invalid Codex session ID."},
+  zcode:{indexWarning:"ZCode's session store could not be read. Update Shiye or ZCode, then sync again."},
   win:{pickProject:"Choose the project folder to continue working in",pickStorage:"Choose the storage location for Shiye"}
  },
  zh:{
@@ -200,8 +218,8 @@ export const messages={
    stale:"当前服务不支持这个操作。请从菜单栏退出拾页，再双击拾页并使用新打开的页面。",
    staleWin:"当前服务不支持这个操作。请关闭拾页启动窗口，重新启动拾页并使用新打开的页面。",
    parse:"未识别到对话",noMessages:"找不到可读的消息",noJson:"找不到对话 JSON 文件",
-   noCodex:"这台电脑上还没有找到 Codex 记录。请先在 Codex 完成一次本地对话。",
-   noHstry:"未找到原有 hstry 默认数据库。请直接同步 Codex 或导入导出包。",
+   noLocal:"这台电脑上还没有找到 Codex、ZCode 或 WorkBuddy 的记录。请先在其中一个工具完成一次本地对话。",
+   noHstry:"未找到原有 hstry 默认数据库。请直接同步本机会话或导入导出包。",
    noGemini:"未识别到 Gemini 问答。请选择插件 JSON 或包含 Gemini 活动 JSON 的 Takeout 包。HTML 和插件安装包不能直接导入。",
    noChats:"未找到可用的问答。请确认平台和文件对应，或将 ZIP 解压后选择对话 JSON。",
    unavailable:"操作不可用",generic:"处理失败，请检查文件权限和可用空间后重试。",
@@ -214,9 +232,9 @@ export const messages={
   nav:{
    all:"全部对话",scopes:"对话范围",sources:"对话来源",filterPlatform:"按平台筛选",codexGroups:"Codex 分类",filterGroups:"按会话类型和项目筛选",
    add:"添加对话",syncDetails:"上次同步详情",settings:"数据与设置",migration:"备份与迁移",location:"存储位置",
-   sync:"同步 Codex",autoSyncing:"自动同步中",syncTitle:"上次同步 {date}。点击立即同步",syncNow:"点击立即同步"
+   sync:"同步本机",autoSyncing:"自动同步中",syncTitle:"上次同步 {date}。点击立即同步",syncNow:"点击立即同步"
   },
-  sync:{title:"Codex 同步详情",attention:"有 {n} 个文件需要检查",complete:"同步完成",changed:"新增 {added} 条，更新 {updated} 条",
+  sync:{title:"同步详情",attention:"有 {n} 个文件需要检查",complete:"同步完成",changed:"新增 {added} 条，更新 {updated} 条",
    skipped:"自动跳过了 {internal} 项内部审核、{aborted} 项已中止的空会话和 {empty} 项无问答记录。这些记录不计入失败。",
    failedFiles:"未导入的文件",first25:"（前 25 项）",again:"重新同步"},
   tutorial:{sync:"如何同步？",export:"如何导出？",aria:"{name} {text}"},
@@ -252,9 +270,23 @@ export const messages={
     s3t:"按需开启自动同步",s3b:"打开「{settings}」，勾选「{auto}」。拾页运行时每 5 分钟检查一次，退出应用后暂停。",
     trouble:"点击侧栏同步按钮旁的详情图标，查看跳过和失败的原因。没有问答的记录会跳过。另一台电脑里的拾页记录可以通过「{migration}」带过来。"
    },
+   zcode:{
+    title:"读取这台电脑上的 ZCode 对话",
+    s1t:"先在本机使用 ZCode",s1b:"ZCode 会把每个任务的对话保存在这台电脑上，无需申请导出包。",
+    s2t:"点击「{sync}」",s2b:"拾页会读取各个项目的任务和分支对话。后台子任务的记录会跳过，工具调用和系统提醒也不收录，只归档你的提问和回复。",
+    s3t:"在 ZCode 中继续对话",s3b:"点开对话，点击「{continue}」并选择 ZCode，再选择项目文件夹。拾页会在 ZCode 中新增一个任务，回到 ZCode 打开该项目即可看到。",
+    trouble:"点击侧栏同步按钮旁的详情图标，查看跳过和失败的原因。ZCode 更新后请重新同步。另一台电脑里的拾页记录可以通过「{migration}」带过来。"
+   },
+   workbuddy:{
+    title:"读取这台电脑上的 WorkBuddy 对话",
+    s1t:"先在本机使用 WorkBuddy",s1b:"WorkBuddy 发出消息后会将会话保存在这台电脑上，无需申请导出包。",
+    s2t:"点击「{sync}」",s2b:"拾页会读取各个工作区的会话。定时自动任务、子任务记录、工具调用和思考过程不收录，只归档你的提问和回复。",
+    s3t:"在 WorkBuddy 中继续对话",s3b:"点开对话，点击「{continue}」并选择 WorkBuddy，再选择项目文件夹。拾页会在 WorkBuddy 该工作区的会话列表中新增一条对话。",
+    trouble:"已删除的对话不会读取。若列表不完整，先打开一次 WorkBuddy 让它完成保存，再重新同步。另一台电脑里的拾页记录可以通过「{migration}」带过来。"
+   },
    export:{
     name:"导出与换机",title:"从拾页导出对话或迁移档案",
-    s1t:"继续会话",s1b:"选择 Gemini App 可下载兼容 ZIP，或复制问答到新对话。选择 Codex 或 Claude Code 和项目文件夹。创建后可在 Codex App 或终端打开同一份会话。本机已有的 Codex 原会话也可以直接打开。",
+    s1t:"继续会话",s1b:"选择 Gemini App 可下载兼容 ZIP，或复制问答到新对话。选择 Codex、ZCode、WorkBuddy 或 Claude Code 和项目文件夹。Codex 和 Claude Code 可在 App 或终端打开同一份会话，ZCode 和 WorkBuddy 会在应用中列出这份副本。本机已有的 Codex 原会话也可以直接打开。",
     s2t:"保存一条对话",s2b:"点开对话，点击正文右上角的导出图标，浏览器会下载一份可阅读的 Markdown 文本文件（.md）。",
     s3t:"按平台或项目批量导出",s3b:"先在左侧选来源或项目，也可以搜索关键词。点右上角「{bulk}」，核对数量后下载 ZIP。只会导出当前筛选范围内的对话。",
     s4t:"换电脑时导出完整备份",s4b:"在原电脑点「{migration}」→「{export}」。将 <code>.shiye</code> 文件带到新电脑，打开拾页，点「{restore}」或「{migration}」，选择文件并核对预览。",
@@ -290,12 +322,15 @@ export const messages={
    body:"将问答文字保存为新的本机会话，保留原对话。工具调用、附件和项目文件不会迁移。请只在可信项目中继续。",
    chooseFolder:"选择项目文件夹",projectFolder:"项目文件夹",create:"创建会话",rechoose:"重新选择",picking:"请在系统窗口中选择项目…",creating:"正在创建会话…",created:"{name} 会话已创建",
    codexSame:"桌面端和终端可以打开同一份本机会话。",claudeOpen:"在 Claude Code 中打开这个项目，或在项目终端运行下面的命令。",
+   zcodeOpen:"拾页已在 ZCode 中新增一个任务。回到 ZCode 打开这个项目文件夹即可找到；若未显示，请重启 ZCode。",
+   workbuddyOpen:"拾页已在 WorkBuddy 中为这个工作区新增一条对话。重新打开 WorkBuddy 即可找到；若未显示，请重启 WorkBuddy。",
    openCodex:"在 Codex App 中打开",terminalCommand:"终端命令",showFile:"查看会话文件位置",copyCommand:"复制命令",continueTerminal:"在终端继续",
    commandCopied:"已复制继续会话的命令。",openingTerminal:"正在打开终端…",terminalOpened:"已请求打开终端。若提示找不到命令，请先安装 {name} 命令行工具。",
    openingCodex:"正在打开 Codex App…",codexOriginal:"已请求 Codex App 打开原会话。",
    codexNew:"已请求 Codex App 打开新会话。若未显示，可点击「{terminal}」。",
-   changed:"项目位置已更改。",projectInvalid:"项目文件夹不可用，请重新选择。",chooseTarget:"请选择 Codex 或 Claude Code。",
+   changed:"项目位置已更改。",projectInvalid:"项目文件夹不可用，请重新选择。",chooseTarget:"请选择目标工具。",
    projectChanged:"项目位置已更改，请重新选择。",noUserMessage:"这条对话缺少有效的用户消息，无法创建会话。",
+   toolMissing:"{name} 还没有在这台电脑上保存过对话。请先在 {name} 完成一次对话，再重新选择文件夹。",
    saveFailed:"无法保存会话，请检查目标工具的会话目录权限和磁盘空间。"
   },
   migration:{
@@ -304,9 +339,9 @@ export const messages={
    export:"导出备份",restoreTitle:"在这台电脑上恢复",
    restoreBody:"选择从拾页导出的 .shiye 文件。先预览再确认，恢复后仍使用本机的存储位置。",
    chooseBackup:"选择备份文件",packing:"正在打包并校验全部记录…",backupReady:"备份已生成，请在浏览器下载列表中确认保存。",checking:"正在检查备份文件…",
-   confirmTitle:"确认恢复备份",backupTime:"备份时间 {date}",conversations:"对话",aux:"辅助记录",favorites:"收藏",projects:"项目",autoSync:"自动同步 Codex",on:"开启",off:"关闭",
+   confirmTitle:"确认恢复备份",backupTime:"备份时间 {date}",conversations:"对话",aux:"辅助记录",favorites:"收藏",projects:"项目",autoSync:"自动同步",on:"开启",off:"关闭",
    replaceBody:"恢复将替换本机现有的 {n} 条记录和设置。拾页会先在当前档案目录保存一份恢复前的备份。",
-   freshBody:"恢复会将备份中的所有记录和设置写入本机。",autoNote:"恢复后会自动读取本机的 Codex 记录。",
+   freshBody:"恢复会将备份中的所有记录和设置写入本机。",autoNote:"恢复后会自动读取本机的 Codex、ZCode 和 WorkBuddy 记录。",
    replace:"替换并恢复",confirm:"确认恢复",restoring:"正在恢复，请保持拾页运行…",doneTitle:"恢复完成",
    doneBody:"已恢复 {stored} 条记录、{stars} 条收藏和 {projects} 个项目。",previous:"恢复前的备份",view:"查看对话",preRestoreFile:"拾页-恢复前-"
   },
@@ -316,7 +351,7 @@ export const messages={
   unit:{records:"{n} 条",projects:"{n} 个"},
   settings:{
    title:"数据与设置",location:"存储位置",openFolder:"打开文件夹",reveal:"在访达中显示",change:"更改位置…",reconnect:"重新连接",
-   auto:"自动同步 Codex",autoHint:"拾页运行时，每 5 分钟检查本机新对话。",
+   auto:"自动同步本机对话",autoHint:"拾页运行时，每 5 分钟检查本机新对话。",
    existing:"从已有 hstry 资料库导入",existingHint:"复制对话到拾页，保留原资料库。",import:"导入",
    unavailable:"档案暂时无法打开。请检查存储设备和文件权限，恢复连接后重试。",
    info:"{n} 条记录 · 收藏和同步设置也保存在此文件中。导出文件由浏览器另存。",pickFolder:"请在系统窗口中选择文件夹。",
@@ -326,15 +361,15 @@ export const messages={
    confirmChange:"确认更改",moving:"正在复制并校验，请保持拾页运行…",moved:"已更改位置，校验通过，共 {n} 条对话。原文件已保留。",back:"返回设置"
   },
   process:{
-   syncing:"正在同步本机 Codex 对话…",importing:"正在导入 {name} · {i} / {n}",importingLibrary:"正在导入已有档案…",
-   syncDone:"同步完成，新增 {added} 条，更新 {updated} 条",syncLatest:"Codex 对话已是最新",importPartial:"新增 {added} 条，更新 {updated} 条，另有 {failed} 项未导入。",
+   syncing:"正在同步本机 Codex、ZCode 和 WorkBuddy 对话…",importing:"正在导入 {name} · {i} / {n}",importingLibrary:"正在导入已有档案…",
+   syncDone:"同步完成，新增 {added} 条，更新 {updated} 条",syncLatest:"本机对话已是最新",importPartial:"新增 {added} 条，更新 {updated} 条，另有 {failed} 项未导入。",
    latest:"已是最新记录",failedSuffix:"，有 {n} 项未能导入，请检查文件。",opening:"档案正在打开，请稍候。",viewGuide:"查看教程"
   },
-  welcome:{title:"把 AI 对话收在一起",body:"Gemini 可粘贴或导入文件，ChatGPT 可导入导出包，Codex 可直接同步。",guide:"导入与导出教程",restore:"从备份恢复"},
+  welcome:{title:"把 AI 对话收在一起",body:"Gemini 可粘贴或导入文件，ChatGPT 可导入导出包，Codex、ZCode 和 WorkBuddy 可直接同步。",guide:"导入与导出教程",restore:"从备份恢复"},
   add:{title:"添加对话",hint:"第一次导入？点击平台旁的教程，按步骤获取文件。"},
   empty:{
    noMatch:"没有找到相关对话",noFavorites:"暂时没有收藏",noBucket:"暂无{label}",noSource:"还没有 {name} 对话",shorter:"换个短一些的关键词试试。",
-   syncHint:"可以同步 Codex，检查是否有新对话。",starHint:"点击对话右上角的星标即可收藏。",codexHint:"点击下方按钮读取本机记录。",
+   syncHint:"可以点击同步，检查是否有新对话。",starHint:"点击对话右上角的星标即可收藏。",codexHint:"点击下方按钮读取本机记录。",
    geminiHint:"使用拾页浏览器插件导出对话，再选择插件生成的 JSON 文件。",exportHint:"先从 {name} 导出聊天记录，再导入 ZIP 或 JSON 文件。",
    clear:"清空搜索",browseAll:"浏览全部对话"
   },
@@ -370,6 +405,7 @@ export const messages={
    moveFailed:"未能切换位置，请检查文件夹权限和剩余空间。原档案已保留。"
   },
   codex:{indexWarning:"暂时无法读取完整的 Codex 项目列表，请稍后再同步。",originalMissing:"本机未找到可打开的原会话。请选择项目文件夹，创建新的会话副本。",invalidId:"Codex 会话编号无效。"},
+  zcode:{indexWarning:"暂时无法读取 ZCode 的会话库。请更新拾页或 ZCode 后重新同步。"},
   win:{pickProject:"选择要继续工作的项目文件夹",pickStorage:"选择拾页的存储位置"}
  }
 }

@@ -2,7 +2,9 @@ import {setupPanels} from './panels.mjs'
 import {preview,highlighter,excerpt} from './preview.mjs'
 import {t,has,setLanguage,getLanguage,htmlLanguage,formatDate as date} from './i18n.mjs'
 const $=s=>document.querySelector(s)
-const names={codex:'Codex',chatgpt:'ChatGPT',gemini:'Gemini'}
+const names={codex:'Codex',zcode:'ZCode',workbuddy:'WorkBuddy',chatgpt:'ChatGPT',gemini:'Gemini'}
+// Tools whose conversations are read from this computer rather than imported from a file.
+const local=['codex','zcode','workbuddy']
 const key=location.hash.slice(1)||sessionStorage.getItem('shiye')
 if(location.hash){sessionStorage.setItem('shiye',key);history.replaceState(null,'','/')}
 const windows=/Win/i.test(navigator.platform)
@@ -32,7 +34,7 @@ const icons={
  globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z'
 }
 function icon(n,cls=''){
- const inner=n==='codex'?'<path fill="#2775e9" stroke="none" d="M6 20C-1 20-2 9 5 8A7.5 7.5 0 0 1 19 9c6 1 6 11-1 11Z"/><path d="m7.5 10 3.3 3-3.3 3m5 0h4" stroke="white" stroke-width="1.9"/>':n==='gemini'?'<path stroke="none" fill="url(#gem)" d="M12 0Q13.6 10.6 24 12 13.7 13.5 12 24 10.3 13.5 0 12 10.4 10.5 12 0Z"/>':n==='chatgpt'?Array.from({length:6},(_,i)=>'<path stroke="#087b67" stroke-width="1.65" transform="rotate('+60*i+' 12 12)" d="M12 8.5 17.1 11.45V16A5.2 5.2 0 0 1 7.3 18.45"/>').join(''):'<path d="'+icons[n]+'"/>'
+ const inner=n==='codex'?'<path fill="#2775e9" stroke="none" d="M6 20C-1 20-2 9 5 8A7.5 7.5 0 0 1 19 9c6 1 6 11-1 11Z"/><path d="m7.5 10 3.3 3-3.3 3m5 0h4" stroke="white" stroke-width="1.9"/>':n==='gemini'?'<path stroke="none" fill="url(#gem)" d="M12 0Q13.6 10.6 24 12 13.7 13.5 12 24 10.3 13.5 0 12 10.4 10.5 12 0Z"/>':n==='zcode'?'<rect x="2" y="2" width="20" height="20" rx="5.5" fill="#5148d6" stroke="none"/><path d="M8.5 8.5h7l-7 7h7" stroke="white" stroke-width="1.9"/>':n==='workbuddy'?'<circle cx="12" cy="12" r="10.5" fill="#1f8fff" stroke="none"/><path d="m6.5 9 2 6.5L12 9.5l3.5 6 2-6.5" stroke="white" stroke-width="1.9"/>':n==='chatgpt'?Array.from({length:6},(_,i)=>'<path stroke="#087b67" stroke-width="1.65" transform="rotate('+60*i+' 12 12)" d="M12 8.5 17.1 11.45V16A5.2 5.2 0 0 1 7.3 18.45"/>').join(''):'<path d="'+icons[n]+'"/>'
  const pane={panelLeft:4,panelCenter:10,panelRight:16}[n]
  const fill=pane?'<rect x="'+pane+'" y="6" width="4" height="12" rx="0.6" stroke="none" fill="none"/>':''
  return '<svg aria-hidden="true" class="'+cls+'" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+inner+fill+'</svg>'
@@ -81,7 +83,7 @@ function nav(){
  const c=state.counts,l=labels()
  const syncButton=$('aside [data-do=sync]')
  syncButton.querySelector('span').textContent=state.auto?t('nav.autoSyncing'):t('nav.sync')
- syncButton.title=state.last.codex?t('nav.syncTitle',{date:date(state.last.codex,true)}):t('nav.syncNow')
+ syncButton.title=state.synced?t('nav.syncTitle',{date:date(state.synced,true)}):t('nav.syncNow')
  const report=$('[data-do=report]')
  report.hidden=!state.syncReport
  report.classList.toggle('warn',!!(state.syncReport?.failed||state.syncReport?.report?.warning))
@@ -105,7 +107,7 @@ function syncReport(){
  const {added,updated,failed,report:r}=state.syncReport
  const head=failed?t('sync.attention',{n:failed}):t('sync.complete')
  const issues=r.issues.map(i=>'<li>'+esc(i.name)+'<br>'+esc(i.reason)+'</li>').join('')
- panel(t('sync.title'),'<p class="hint">'+date(state.last.codex,true)+' · '+head+'</p><p>'+t('sync.changed',{added,updated})+'</p>'+
+ panel(t('sync.title'),'<p class="hint">'+date(state.synced,true)+' · '+head+'</p><p>'+t('sync.changed',{added,updated})+'</p>'+
  '<p class="hint">'+t('sync.skipped',{internal:r.internal,aborted:r.aborted,empty:r.empty})+'</p>'+
  (r.warning?'<p class="hint">'+esc(r.warning)+'</p>':'')+
  (issues?'<h3>'+t('sync.failedFiles')+(failed>25?t('sync.first25'):'')+'</h3><ul class="issues">'+issues+'</ul>':'')+
@@ -115,12 +117,12 @@ function category(r){
  return r.category?'<span class="category" title="'+esc(r.category)+'"> · '+esc(r.category)+'</span>':''
 }
 function tutorialLink(s){
- const text=s==='codex'?t('tutorial.sync'):t('tutorial.export')
+ const text=local.includes(s)?t('tutorial.sync'):t('tutorial.export')
  return '<button class="tutorialLink" data-do="help" data-guide="'+s+'" aria-label="'+esc(t('tutorial.aria',{name:names[s],text}))+'">'+text+'</button>'
 }
 function choices(){
  return '<div class="choices">'+Object.entries(names).map(([s,name])=>{
-  const sync=s==='codex'
+  const sync=local.includes(s)
   const subtitle=state.last[s]?t('choice.last',{date:date(state.last[s],true)}):sync?t('choice.readLocal'):s==='gemini'?t('choice.gemini'):t('choice.chatgpt')
   return `<div class="choice">
    <div class="sourceLogo ${s}">${icon(s)}</div>
@@ -158,6 +160,16 @@ function guides(){
    steps:steps('codex',{sync:t('nav.sync'),plain:t('groups.plain'),aux:t('groups.aux'),settings:t('nav.settings'),auto:t('settings.auto')}),
    trouble:t('guide.codex.trouble',{migration:t('nav.migration')})
   },
+  zcode:{
+   name:'ZCode',title:g('zcode.title'),
+   steps:steps('zcode',{sync:t('nav.sync'),continue:t('reader.continue'),migration:t('nav.migration')}),
+   trouble:g('zcode.trouble')
+  },
+  workbuddy:{
+   name:'WorkBuddy',title:g('workbuddy.title'),
+   steps:steps('workbuddy',{sync:t('nav.sync'),continue:t('reader.continue'),migration:t('nav.migration')}),
+   trouble:g('workbuddy.trouble')
+  },
   export:{
    name:g('export.name'),title:g('export.title'),
    steps:steps('export',{bulk:t('header.bulk'),migration:t('nav.migration'),export:t('migration.export'),restore:t('welcome.restore')}),
@@ -167,11 +179,11 @@ function guides(){
 }
 function showGuide(topic,focusTab=false){
  const all=guides()
- const key=Object.hasOwn(all,topic)?topic:'gemini'
- const guide=all[key]
- const file=key==='gemini'||key==='chatgpt'
- const controls=file?'<button class="primary" data-do="choose" data-src="'+key+'">'+icon('upload')+t('guide.import',{name:guide.name})+'</button>':
-  key==='codex'?'<button class="secondary" data-do="settings">'+t('nav.settings')+'</button><button class="primary" data-do="sync">'+icon('sync')+t('nav.sync')+'</button>':
+  const key=Object.hasOwn(all,topic)?topic:'gemini'
+  const guide=all[key]
+  const file=key==='gemini'||key==='chatgpt'
+  const controls=file?'<button class="primary" data-do="choose" data-src="'+key+'">'+icon('upload')+t('guide.import',{name:guide.name})+'</button>':
+  local.includes(key)?'<button class="secondary" data-do="settings">'+t('nav.settings')+'</button><button class="primary" data-do="sync" data-src="'+key+'">'+icon('sync')+t('nav.sync')+'</button>':
   '<button class="secondary" data-do="bulk" '+(total?'':'disabled')+'>'+t('header.bulk')+'</button><button class="primary" data-do="migration">'+t('nav.migration')+'</button>'
  const tabs=Object.entries(all).map(([k,g])=>'<button data-do="help" data-guide="'+k+'" aria-pressed="'+(key===k)+'">'+(k==='export'?'':icon(k))+g.name+'</button>').join('')
  panel(t('guide.title'),`<div class="guide">
@@ -180,7 +192,7 @@ function showGuide(topic,focusTab=false){
    <h3 id="topicTitle">${guide.title}</h3>
    <ol>${guide.steps.map(([title,body])=>'<li><strong>'+title+'</strong><p>'+body+'</p></li>').join('')}</ol>
    ${key==='gemini'?'<p class="guideNote">'+t('guide.noteGemini')+'</p>':file?'<p class="guideNote">'+t('guide.noteFile')+'</p>':''}
-   <details><summary>${file?t('guide.troubleFile'):key==='codex'?t('guide.troubleCodex'):t('guide.troubleExport')}</summary>
+   <details><summary>${file?t('guide.troubleFile'):local.includes(key)?t('guide.troubleCodex'):t('guide.troubleExport')}</summary>
     <p>${guide.trouble}${key==='chatgpt'?' '+t('guide.chatgptExtra'):''}</p>
    </details>
   </section>
@@ -215,9 +227,9 @@ async function refresh(more=false){
   active='';current=null;readVersion++;document.body.classList.remove('reading')
   const l=labels()
   const heading=query?t('empty.noMatch'):star?t('empty.noFavorites'):bucket?t('empty.noBucket',{label:l[bucket]}):t('empty.noSource',{name:names[source]})
-  const hint=query?t('empty.shorter'):bucket?t('empty.syncHint'):star?t('empty.starHint'):source==='codex'?t('empty.codexHint'):source==='gemini'?t('empty.geminiHint'):t('empty.exportHint',{name:names[source]})
-  const label=query?t('empty.clear'):star?t('empty.browseAll'):source==='codex'?t('nav.sync'):t('choice.file')
-  list.innerHTML='<div class="nohit"><h2>'+heading+'</h2>'+hint+'<br><button class="secondary" data-do="'+(query?'clear':star?'scope':source==='codex'?'sync':'choose')+'" data-src="'+source+'">'+label+'</button></div>'
+  const hint=query?t('empty.shorter'):bucket?t('empty.syncHint'):star?t('empty.starHint'):local.includes(source)?t('empty.codexHint'):source==='gemini'?t('empty.geminiHint'):t('empty.exportHint',{name:names[source]})
+  const label=query?t('empty.clear'):star?t('empty.browseAll'):local.includes(source)?t('nav.sync'):t('choice.file')
+  list.innerHTML='<div class="nohit"><h2>'+heading+'</h2>'+hint+'<br><button class="secondary" data-do="'+(query?'clear':star?'scope':local.includes(source)?'sync':'choose')+'" data-src="'+source+'">'+label+'</button></div>'
   if(!query&&!star&&source)list.querySelector('.nohit').insertAdjacentHTML('beforeend','<br>'+tutorialLink(source))
   reader.innerHTML='<div class="nohit">'+t('reader.pick')+'</div>';return
  }
@@ -357,7 +369,7 @@ function openCodex(id,original=false){
  })
 }
 function continueIn(thread){
- const targets={codex:'Codex App / CLI','claude-code':'Claude Code',gemini:'Gemini App'}
+ const targets={codex:'Codex App / CLI','claude-code':'Claude Code',zcode:'ZCode',workbuddy:'WorkBuddy',gemini:'Gemini App'}
  let projectChoice,target='codex'
  panel(t('session.title'),`<div class="transfer">
   <h3>${esc(thread.title)}</h3>
@@ -396,19 +408,21 @@ function continueIn(thread){
  })
  create.onclick=()=>transfer(t('session.creating'),async()=>{
   const result=await request('createSession',{id:thread.id,target,token:projectChoice.token})
-  const codex=target==='codex'
+  // ZCode and WorkBuddy list the copy in their own apps; only Codex and Claude Code resume from a terminal command.
+  const codex=target==='codex',terminal=!!result.command
   panel(t('session.created',{name:codex?'Codex':targets[target]}),`<div class="transfer">
    ${result.warning?'<p>'+esc(result.warning)+'</p>':''}
    ${describePath(t('session.projectFolder'),result.cwd)}
-   <p>${codex?t('session.codexSame'):t('session.claudeOpen')}</p>
+   <p>${codex?t('session.codexSame'):target==='claude-code'?t('session.claudeOpen'):target==='zcode'?t('session.zcodeOpen'):t('session.workbuddyOpen')}</p>
    ${codex?'<button class="primary" id="openCodex">'+icon('external')+t('session.openCodex')+'</button>':''}
-   ${describePath(t('session.terminalCommand'),result.command)}
+   ${terminal?describePath(t('session.terminalCommand'),result.command):''}
    <details><summary>${t('session.showFile')}</summary><div class="file-path">${esc(result.file)}</div></details>
    <div id="transferStatus" role="status"></div>
-   <footer><button class="secondary" id="copyResume">${icon('copy')}${t('session.copyCommand')}</button>
-    <button class="${codex?'secondary':'primary'}" id="launchSession">${icon('external')}${t('session.continueTerminal')}</button></footer>
+   <footer>${terminal?`<button class="secondary" id="copyResume">${icon('copy')}${t('session.copyCommand')}</button>
+    <button class="${codex?'secondary':'primary'}" id="launchSession">${icon('external')}${t('session.continueTerminal')}</button>`:`<button class="primary" data-do="close">${t('done')}</button>`}</footer>
   </div>`)
   if(codex)$('#openCodex').onclick=()=>openCodex(result.id)
+  if(!terminal)return
   $('#copyResume').onclick=()=>transfer('',async()=>{
    await navigator.clipboard.writeText(result.command)
    $('#transferStatus').textContent=t('session.commandCopied')
@@ -564,7 +578,8 @@ async function processData(action,src,files=[]){
    if(action==='import'||action==='sync'){importNotice(src,error.message);return}
    throw error
   }
-  if(action!=='sync'||source!=='codex'){
+  // The sidebar sync leaves any local tool in view; a sync started from a tool's own entry opens that tool.
+  if(action!=='sync'||!(local.includes(source)&&(src==='codex'||src===source))){
    query=input.value='';source=src||'';star=false;bucket=project='';active='';document.body.classList.remove('reading')
   }
   await refresh()
@@ -618,7 +633,7 @@ async function action(b){
  case 'more':await refresh(true);break
  case 'clear':query=input.value='';await refresh();input.focus();break
  case 'add':panel(t('add.title'),'<p class="hint">'+t('add.hint')+'</p>'+choices());break
- case 'sync':await processData('sync','codex');break
+ case 'sync':await processData('sync',b.dataset.src||'codex');break
  case 'existing':await processData('existing');break
  case 'migration':migration();break
  case 'location':case 'settings':await settings();break
@@ -661,7 +676,7 @@ document.onkeydown=e=>{
 setInterval(async()=>{
  if(!busy&&!modal.open&&state?.auto&&!document.hidden){
   try{const latest=await request('status')
-   if(latest.last!==state.last.codex){
+   if(latest.last!==state.synced){
     const scroll=$('#body')?.scrollTop, previous=current?.id
     await refresh()
     if(previous && current?.id===previous && scroll!=null)$('#body').scrollTop=scroll

@@ -3,6 +3,8 @@ import {randomUUID} from 'node:crypto'
 import {homedir} from 'node:os'
 import {join,isAbsolute} from 'node:path'
 import {codexHome} from './codex-index.mjs'
+import {createZCodeSession} from './zcode-index.mjs'
+import {createWorkBuddySession} from './workbuddy-index.mjs'
 import {notice} from './ui/i18n.mjs'
 
 export function projectPath(path){
@@ -52,12 +54,15 @@ function* codexRecords({id,cwd,notes,now}){
 }
 
 export function createSession(target,folder,thread){
- if(!['codex','claude-code'].includes(target))throw notice('session.chooseTarget')
+ if(!['codex','claude-code','zcode','workbuddy'].includes(target))throw notice('session.chooseTarget')
  const cwd=projectPath(folder)
  if(cwd!==folder)throw notice('session.projectChanged')
  const {notes,title}=thread
  if(!notes.every(m=>['user','assistant'].includes(m.role)&&typeof m.text==='string'&&m.text.trim())||
     !notes.some(m=>m.role==='user'))throw notice('session.noUserMessage')
+ // ZCode and WorkBuddy keep sessions in their own stores instead of files the user resumes by command.
+ if(target==='zcode')return createZCodeSession(cwd,{title,notes})
+ if(target==='workbuddy')return createWorkBuddySession(cwd,{title,notes})
  const now=new Date().toISOString(),id=randomUUID()
  const codex=target==='codex'
  const dir=codex?join(codexHome,'sessions',...now.slice(0,10).split('-')):

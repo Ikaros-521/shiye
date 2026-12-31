@@ -27,7 +27,7 @@ function validPref(k,v){
   check([s.added,s.updated,s.same,s.failed,r.internal,r.aborted,r.empty].every(count))
   check(text(r.warning)&&Array.isArray(r.issues)&&r.issues.every(i=>text(i.name)&&text(i.reason)))
  }else if(['auto','grouped'].includes(k))check(['0','1'].includes(v))
- else check(['codex','chatgpt','gemini'].includes(k)&&count(Number(v)))
+ else check(['codex','zcode','workbuddy','chatgpt','gemini'].includes(k)&&count(Number(v)))
 }
 function validate(table,row,summary,seen,projects){
  check(text(table)&&Object.hasOwn(tables,table)&&Array.isArray(row)&&row.length===tables[table].length)
@@ -35,7 +35,7 @@ function validate(table,row,summary,seen,projects){
  check(!seen[table].has(id))
  switch(table){
  case 'threads':{
-  check(isId(id)&&['codex','chatgpt','gemini'].includes(source)&&text(title)&&Number.isFinite(stamp)&&text(notes)&&[0,1].includes(star)&&text(model))
+  check(isId(id)&&['codex','zcode','workbuddy','chatgpt','gemini'].includes(source)&&text(title)&&Number.isFinite(stamp)&&text(notes)&&[0,1].includes(star)&&text(model))
   const items=JSON.parse(notes)
   check(Array.isArray(items)&&items.length&&items.every(m=>['user','assistant'].includes(m.role)&&text(m.text)&&(m.at==null||Number.isFinite(m.at))))
   summary.stored++;summary.stars+=star

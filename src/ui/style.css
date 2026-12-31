@@ -112,7 +112,7 @@ mark{background:#ffeba4;color:#453a13;border-radius:3px}
 .choice+.choice{border-top:1px solid var(--line)}
 .sourceLogo{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border-radius:11px}
 .sourceLogo svg{width:25px;height:25px}
-.codex{background:#e5efff}.chatgpt{background:#ddf6ed}.gemini{background:#edf0ff}
+.codex{background:#e5efff}.chatgpt{background:#ddf6ed}.gemini{background:#edf0ff}.zcode{background:#e9e6ff}.workbuddy{background:#dff2ff}
 .choice strong{display:block;font-size:15px;font-weight:600}
 .choice small{display:block;margin-top:4px;color:var(--soft);font-size:13px}
 .choice button{margin-left:auto;min-width:102px;font-size:13px;gap:7px}

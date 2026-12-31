@@ -21,7 +21,7 @@ test('English and 简体中文 expose the same keys, and every key the code asks
   assert.deepEqual(names(zh[k]),names(v),k)
  }
  const used=new Set(),constants=new Map()
- const files=['ui/app.js','ui/panels.mjs','ui/preview.mjs','server.mjs','engine.mjs','storage.mjs','backup.mjs','native-session.mjs','gemini-transfer.mjs','codex-index.mjs','windows.mjs']
+ const files=['ui/app.js','ui/panels.mjs','ui/preview.mjs','server.mjs','engine.mjs','storage.mjs','backup.mjs','native-session.mjs','gemini-transfer.mjs','codex-index.mjs','zcode-index.mjs','workbuddy-index.mjs','windows.mjs']
  for(const file of files)for(const m of read(file).matchAll(/(?:export )?const (\w+)='([a-z][\w.]*)'/g))constants.set(m[1],m[2])
  // Every key literal inside a t()/notice()/issue() call, including ternary branches and named keys.
  for(const file of files){
@@ -39,9 +39,9 @@ test('English and 简体中文 expose the same keys, and every key the code asks
  // Keys used inside i18n.mjs itself or carried across modules by a variable.
  for(const k of ['codex.indexWarning','guide.export.name','time.unknown'])used.add(k)
  // Keys composed at run time: guide topics, pane names, the static page, and the labels stored in archives.
- for(const topic of ['gemini','chatgpt','codex','export']){
+ for(const topic of ['gemini','chatgpt','codex','zcode','workbuddy','export']){
   for(const suffix of ['title','trouble'])used.add('guide.'+topic+'.'+suffix)
-  for(let i=1;i<=(topic==='codex'?3:4);i++)for(const part of ['t','b'])used.add('guide.'+topic+'.s'+i+part)
+  for(let i=1;i<=(['codex','zcode','workbuddy'].includes(topic)?3:4);i++)for(const part of ['t','b'])used.add('guide.'+topic+'.s'+i+part)
  }
  for(const pane of ['nav','list','reader'])used.add('panels.'+pane)
  for(const m of read('ui/index.html').matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g))used.add(m[1])
