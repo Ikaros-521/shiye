@@ -55,8 +55,20 @@ jobs:
         with:
           node-version: '24'
       - run: ./build.sh
-      # Info-ZIP sets the UTF-8 name flag; ditto omits it and Finder would unzip 拾页.app as mojibake.
-      - run: zip -r -X Shiye-macOS-arm64.zip 拾页.app
+      # Under a C locale Info-ZIP omits the UTF-8 name flag, so Finder would unzip 拾页.app as
+      # mojibake. CPython sets the flag for every non-ASCII name regardless of locale; rewriting
+      # the archive preserves each entry's unix permissions (the executable bit matters).
+      - run: |
+          zip -q -r -X Shiye-macOS-arm64.zip 拾页.app
+          python3 - <<'PY'
+          import zipfile
+          src = zipfile.ZipFile('Shiye-macOS-arm64.zip')
+          with zipfile.ZipFile('Shiye-macOS-arm64.tmp.zip', 'w') as out:
+              for info in src.infolist():
+                  info.flag_bits |= 0x800
+                  out.writestr(info, src.read(info.filename))
+          PY
+          mv Shiye-macOS-arm64.tmp.zip Shiye-macOS-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Shiye-macOS
