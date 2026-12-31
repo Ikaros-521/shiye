@@ -27,7 +27,9 @@ export function loadWorkBuddy(){
   db=new DatabaseSync(indexFile,{readOnly:true})
   if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'").get()){
    db.exec('PRAGMA busy_timeout=5000')
-   for(const r of db.prepare('SELECT id,title,custom_title,updated_at,model,deleted_at,is_background_automation FROM sessions').iterate())rows.set(r.id,r)
+   const columns=new Set(db.prepare('PRAGMA table_info(sessions)').all().map(c=>c.name))
+   const fields=['cwd','is_playground'].filter(k=>columns.has(k)).map(k=>','+k).join('')
+   for(const r of db.prepare(`SELECT id,title,custom_title,updated_at,model,deleted_at,is_background_automation${fields} FROM sessions`).iterate())rows.set(r.id,r)
   }else{db.close();db=undefined}
  }
  return {files,rows,close(){db?.close()}}

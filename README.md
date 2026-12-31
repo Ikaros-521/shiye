@@ -13,7 +13,9 @@
 - 双击即用：Windows 与 macOS 发行包自带 Node 运行时，无需预装环境
 - 本地存档：对话保存在本机 SQLite 档案库中，不上传、不联网同步
 - 检索与阅读：按来源浏览，全文搜索标题与内容，直达出处
+- 批量导入 / 导出 → 批量导入到其他工具：选择 Codex、Claude Code、ZCode 或 WorkBuddy，勾选对话、项目或全选当前范围。可设默认文件夹，也可逐项目指定目录。每条对话单独创建，重复导入同一目录会跳过内容未变的会话。
 - 收藏与导出：标记重要对话，批量导出为 Markdown 或 Gemini 兼容 JSON
+- Antigravity（反重力）：同步本机会话或导入 `transcript.jsonl`、`transcript_full.jsonl` 和日志 ZIP。在「继续会话」中复制问答，或将导出包里的 `context.md` 添加到新对话。
 - Codex 同步：一键读取本机 Codex 会话，自动按项目和类型分组
 - 文件导入：支持 ChatGPT / Gemini 导出文件，以及 Google Takeout 压缩包
 - Gemini 浏览器扩展：在浏览器里一键导出当前账号的 Gemini 对话

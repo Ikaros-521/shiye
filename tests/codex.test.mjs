@@ -17,7 +17,7 @@ function library(t){
  fs.mkdirSync(sessions)
  const invoke=(action,args={})=>{
   const r=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('../src/engine.mjs',import.meta.url))],
-   {input:JSON.stringify({action,...args}),encoding:'utf8',env:{...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:root,SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_WORKBUDDY:join(root,'no-workbuddy')}})
+   {input:JSON.stringify({action,...args}),encoding:'utf8',env:{...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:root,SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_ANTIGRAVITY:join(root,'no-gravity'),SHIYE_WORKBUDDY:join(root,'no-workbuddy')}})
   assert.equal(r.status,0,r.stderr)
   const output=JSON.parse(r.stdout)
   assert.equal(output.error,undefined)

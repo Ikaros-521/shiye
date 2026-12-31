@@ -12,15 +12,17 @@ export const messages={
   me:"Me",close:"Close",cancel:"Cancel",back:"Back",done:"Done",copied:"Copied",
   "time.unknown":"Time unknown",image:"[Image]",
   lang:{switch:"简体中文",current:"Language: English"},
+  gravity:{file:"Import file",title:"Export for Antigravity",body:"Paste the Q&A or attach the extracted context.md to a new Antigravity conversation. Each ZIP also includes transcript.jsonl for reimport into Shiye.",zip:"Download Markdown and JSONL (.zip)"},
   error:{
    action:"The action failed. Please try again.",reopen:"The action failed. Please open Shiye again.",
    disconnected:"Connection lost. Double-click Shiye to open it again.",
    stale:"This running copy of Shiye does not support this action. Quit Shiye from the menu bar, then double-click Shiye and use the page it opens.",
    staleWin:"This running copy of Shiye does not support this action. Close the Shiye launcher window, start Shiye again and use the page it opens.",
    parse:"No conversations were recognized",noMessages:"No readable messages were found",noJson:"No conversation JSON file was found",
-   noLocal:"No Codex, ZCode or WorkBuddy records were found on this computer yet. Finish a local conversation in one of them first.",
+   noLocal:"No Codex, ZCode, WorkBuddy or Antigravity records were found on this computer yet. Finish a local conversation in one of them first.",
    noHstry:"The default hstry database was not found. Sync this computer directly or import an export package.",
    noGemini:"No Gemini Q&A was recognized. Choose the extension's JSON or a Takeout package that contains a Gemini activity JSON. HTML files and the extension package cannot be imported directly.",
+   noGravity:"Choose an Antigravity transcript.jsonl, transcript_full.jsonl or ZIP containing those files.",
    noChats:"No usable Q&A was found. Check that the platform and file match, or unpack the ZIP and choose the conversation JSON.",
    unavailable:"This action is not available",generic:"Processing failed. Please check file permissions and free space, then try again.",
    removed:"This conversation was removed. Refresh the list.",duplicate:"The session was saved, but the next sync may include it again."
@@ -30,7 +32,7 @@ export const messages={
   category:{plain:"Session",untitled:"Untitled project"},
   aux:{review:"Internal review",automation:"Automation",agent:"AI-created session",subtask:"Subagent task"},
   nav:{
-   all:"All conversations",scopes:"Conversation scopes",sources:"Sources",filterPlatform:"Filter by platform",codexGroups:"Codex groups",filterGroups:"Filter by session type and project",
+   all:"All conversations",scopes:"Conversation scopes",sources:"Sources",filterPlatform:"Filter by platform",sessionGroups:"Session groups",filterGroups:"Filter by session type and project",
    add:"Add conversations",syncDetails:"Last sync details",settings:"Data & settings",migration:"Backup & migration",location:"Storage location",
    sync:"Sync this computer",autoSyncing:"Auto-syncing",syncTitle:"Last sync {date}. Click to sync now",syncNow:"Click to sync now"
   },
@@ -76,6 +78,13 @@ export const messages={
     s2t:"Click “{sync}”",s2b:"Shiye reads the tasks and forks of every project. Background subagent transcripts are skipped, as are tool calls and reminders; only your prompts and the replies are archived.",
     s3t:"Continue a conversation in ZCode",s3b:"Open a conversation, click “{continue}” and choose ZCode, then choose the project folder. Shiye adds a new task to ZCode; open the project in ZCode to see it.",
     trouble:"Click the details icon next to the sync button in the sidebar to see what was skipped and why. After a ZCode update, sync again. Records from Shiye on another computer can be brought over with “{migration}”."
+   },
+   antigravity:{
+    title:"Import and export Antigravity conversations",
+    s1t:"Sync local logs",s1b:"Click “{sync}” to read saved Q&A from ~/.gemini/antigravity/brain.",
+    s2t:"Import files",s2b:"Select transcript.jsonl or transcript_full.jsonl from a session’s .system_generated/logs folder, or a ZIP of the logs.",
+    s3t:"Continue in Antigravity",s3b:"Choose Antigravity under “{continue}”. Paste the Q&A into a new chat or attach context.md from the ZIP.",
+    trouble:"Only readable logs are supported. Open the conversation in Antigravity and sync again after the response finishes."
    },
    workbuddy:{
     title:"Read WorkBuddy conversations on this computer",
@@ -131,6 +140,8 @@ export const messages={
    changed:"The project location has changed.",projectInvalid:"The project folder is not available. Please choose it again.",chooseTarget:"Please choose a target tool.",
    projectChanged:"The project location has changed. Please choose it again.",noUserMessage:"This conversation has no valid user message, so a session cannot be created.",
    toolMissing:"{name} has not saved any conversations on this computer yet. Finish a conversation in {name} first, then choose the folder again.",
+   projectFailed:"Could not register the desktop project. Add the selected folder in Codex.",
+   indexFailed:"Could not register the session in Codex. Check the Codex database and retry.",noIndex:"Codex has no local index yet. Use the resume command to open the file.",
    saveFailed:"The session could not be saved. Check the session directory permissions and disk space of the target tool."
   },
   migration:{
@@ -141,7 +152,7 @@ export const messages={
    chooseBackup:"Choose backup file",packing:"Packing and checking all records…",backupReady:"Backup ready. Check your browser's downloads to confirm it was saved.",checking:"Checking the backup file…",
    confirmTitle:"Confirm restore",backupTime:"Backup time {date}",conversations:"Conversations",aux:"Background records",favorites:"Favorites",projects:"Projects",autoSync:"Auto-sync",on:"On",off:"Off",
    replaceBody:"Restoring replaces the {n} records and settings currently on this computer. Shiye first saves a pre-restore backup in the current archive folder.",
-   freshBody:"Restoring writes all records and settings from the backup to this computer.",autoNote:" After restoring, the Codex, ZCode and WorkBuddy records on this computer are read automatically.",
+   freshBody:"Restoring writes all records and settings from the backup to this computer.",autoNote:" After restoring, the Codex, ZCode, WorkBuddy and Antigravity records on this computer are read automatically.",
    replace:"Replace and restore",confirm:"Restore",restoring:"Restoring, keep Shiye running…",doneTitle:"Restore complete",
    doneBody:"Restored {stored} records, {stars} favorites and {projects} projects.",previous:"Backup before restore",view:"View conversations",preRestoreFile:"Shiye-before-restore-"
   },
@@ -161,11 +172,11 @@ export const messages={
    confirmChange:"Confirm change",moving:"Copying and checking, keep Shiye running…",moved:"Location changed and verified, {n} conversations in total. The original file was kept.",back:"Back to settings"
   },
   process:{
-   syncing:"Syncing Codex, ZCode and WorkBuddy conversations on this computer…",importing:"Importing {name} · {i} / {n}",importingLibrary:"Importing the existing library…",
+   syncing:"Syncing Codex, ZCode, WorkBuddy and Antigravity conversations on this computer…",importing:"Importing {name} · {i} / {n}",importingLibrary:"Importing the existing library…",
    syncDone:"Sync complete, {added} added, {updated} updated",syncLatest:"Local conversations are up to date",importPartial:"{added} added, {updated} updated, {failed} not imported.",
    latest:"Already up to date",failedSuffix:", {n} could not be imported. Please check the files.",opening:"The archive is opening, please wait.",viewGuide:"View guide"
   },
-  welcome:{title:"Keep your AI conversations together",body:"Paste or import Gemini files, import ChatGPT exports, or sync Codex, ZCode and WorkBuddy directly.",guide:"Import and export guide",restore:"Restore from backup"},
+  welcome:{title:"Keep your AI conversations together",body:"Paste or import Gemini files, import ChatGPT exports, or sync Codex, ZCode, WorkBuddy and Antigravity directly.",guide:"Import and export guide",restore:"Restore from backup"},
   add:{title:"Add conversations",hint:"First time here? Open the guide next to a platform and follow the steps to get the files."},
   empty:{
    noMatch:"No matching conversations",noFavorites:"No favorites yet",noBucket:"No {label} yet",noSource:"No {name} conversations yet",shorter:"Try a shorter keyword.",
@@ -173,12 +184,13 @@ export const messages={
    geminiHint:"Export conversations with the Shiye browser extension, then choose the JSON file it generated.",exportHint:"Export your chats from {name} first, then import the ZIP or JSON file.",
    clear:"Clear search",browseAll:"Browse all conversations"
   },
+  batch:{projects:"Each destination folder becomes one Codex project. Choose separate folders to keep projects separate. Quit Codex before importing and reopen it afterwards to prevent stale sidebar data from overwriting the project list.",title:"Import into another tool",scope:"Select projects or individual conversations in the current filter. Conversations from the destination are excluded.",all:"Select all matching conversations",next:"Next",empty:"No eligible conversations",plain:"No project",count:"{n} of {total} selected",skip:"Skip unchanged conversations previously copied in bulk to the same folder and tool.",folder:"Choose default folder",back:"Back",start:"Import {n}",progress:"Processed {n} of {total}",result:"Created {n} · Skipped {skipped} · Failed {failed}"},
   bulk:{title:"Export {n} conversations",body:"Saves each conversation in the current scope as a Markdown file, packed into a ZIP. To move to another computer and keep favorites and settings, use “{migration}”.",guide:"View the export and migration guide",toGemini:"Import into the Gemini app",download:"Download ZIP"},
   download:{preparing:"Preparing files…",ready:"File ready. Check your browser's downloads"},
   copy:{pathCopied:"Path copied"},
   file:{backup:"Shiye-backup-",conversations:"Shiye-conversations.zip",geminiZip:"Gemini-chats-",markdown:"conversation.md",exportDir:"Shiye-export-"},
   panels:{nav:"sidebar",list:"conversation list",reader:"reading pane",collapse:"Hide {label}",expand:"Show {label}",pixels:"{n} px",unsaved:"The layout could not be saved; it still applies for this session."},
-  header:{menu:"Open sidebar",panes:"Show or hide panes",guide:"Guide",bulk:"Bulk export"},
+  header:{menu:"Open sidebar",panes:"Show or hide panes",guide:"Guide",bulk:"Bulk import / export"},
   search:{placeholder:"Search titles or conversation content"},
   divider:{nav:"Resize sidebar",navTitle:"Drag to resize the sidebar. Double-click to restore the default width.",list:"Resize conversation list",listTitle:"Drag to resize the conversation list. Double-click to restore the default width."},
   list:{sortNewest:"Newest first",sortOldest:"Oldest first",more:"Load more conversations"},
@@ -213,14 +225,16 @@ export const messages={
   me:"我",close:"关闭",cancel:"取消",back:"返回",done:"完成",copied:"已复制",
   "time.unknown":"时间未知",image:"[图片]",
   lang:{switch:"English",current:"语言：简体中文"},
+  gravity:{file:"导入文件",title:"导出到 Antigravity",body:"在反重力新对话中粘贴问答，或将解压后的 context.md 作为上下文添加。每条会话还附带 transcript.jsonl，可回导至拾页。",zip:"下载 Markdown 和 JSONL（ZIP）"},
   error:{
    action:"操作失败，请重试。",reopen:"操作失败，请重新打开拾页。",disconnected:"连接已中断，请双击拾页重新打开。",
    stale:"当前服务不支持这个操作。请从菜单栏退出拾页，再双击拾页并使用新打开的页面。",
    staleWin:"当前服务不支持这个操作。请关闭拾页启动窗口，重新启动拾页并使用新打开的页面。",
    parse:"未识别到对话",noMessages:"找不到可读的消息",noJson:"找不到对话 JSON 文件",
-   noLocal:"这台电脑上还没有找到 Codex、ZCode 或 WorkBuddy 的记录。请先在其中一个工具完成一次本地对话。",
+   noLocal:"这台电脑上还没有找到 Codex、ZCode、WorkBuddy 或 Antigravity 的记录。请先在其中一个工具完成一次本地对话。",
    noHstry:"未找到原有 hstry 默认数据库。请直接同步本机会话或导入导出包。",
    noGemini:"未识别到 Gemini 问答。请选择插件 JSON 或包含 Gemini 活动 JSON 的 Takeout 包。HTML 和插件安装包不能直接导入。",
+   noGravity:"请选择 Antigravity 的 transcript.jsonl、transcript_full.jsonl 或包含这些文件的 ZIP。",
    noChats:"未找到可用的问答。请确认平台和文件对应，或将 ZIP 解压后选择对话 JSON。",
    unavailable:"操作不可用",generic:"处理失败，请检查文件权限和可用空间后重试。",
    removed:"对话已移除，请刷新列表。",duplicate:"会话已保存，但下次同步可能会重复收录。"
@@ -230,7 +244,7 @@ export const messages={
   category:{plain:"普通会话",untitled:"未命名项目"},
   aux:{review:"内部审核",automation:"自动任务",agent:"AI 创建的会话",subtask:"子任务"},
   nav:{
-   all:"全部对话",scopes:"对话范围",sources:"对话来源",filterPlatform:"按平台筛选",codexGroups:"Codex 分类",filterGroups:"按会话类型和项目筛选",
+   all:"全部对话",scopes:"对话范围",sources:"对话来源",filterPlatform:"按平台筛选",sessionGroups:"会话分类",filterGroups:"按会话类型和项目筛选",
    add:"添加对话",syncDetails:"上次同步详情",settings:"数据与设置",migration:"备份与迁移",location:"存储位置",
    sync:"同步本机",autoSyncing:"自动同步中",syncTitle:"上次同步 {date}。点击立即同步",syncNow:"点击立即同步"
   },
@@ -276,6 +290,13 @@ export const messages={
     s2t:"点击「{sync}」",s2b:"拾页会读取各个项目的任务和分支对话。后台子任务的记录会跳过，工具调用和系统提醒也不收录，只归档你的提问和回复。",
     s3t:"在 ZCode 中继续对话",s3b:"点开对话，点击「{continue}」并选择 ZCode，再选择项目文件夹。拾页会在 ZCode 中新增一个任务，回到 ZCode 打开该项目即可看到。",
     trouble:"点击侧栏同步按钮旁的详情图标，查看跳过和失败的原因。ZCode 更新后请重新同步。另一台电脑里的拾页记录可以通过「{migration}」带过来。"
+   },
+   antigravity:{
+    title:"导入和导出 Antigravity（反重力）会话",
+    s1t:"同步本机记录",s1b:"点击「{sync}」，拾页会从 ~/.gemini/antigravity/brain 读取已保存的问答。",
+    s2t:"从文件导入",s2b:"在会话目录的 .system_generated/logs 下选择 transcript.jsonl 或 transcript_full.jsonl，也可选包含这些日志的 ZIP。",
+    s3t:"在反重力继续",s3b:"点击「{continue}」并选择 Antigravity，将问答粘贴到新对话，或解压后添加 context.md 作为上下文。",
+    trouble:"拾页只读取可用的文本日志。如果会话缺失，请在 Antigravity 打开该会话，等回复完成后再同步。"
    },
    workbuddy:{
     title:"读取这台电脑上的 WorkBuddy 对话",
@@ -331,6 +352,8 @@ export const messages={
    changed:"项目位置已更改。",projectInvalid:"项目文件夹不可用，请重新选择。",chooseTarget:"请选择目标工具。",
    projectChanged:"项目位置已更改，请重新选择。",noUserMessage:"这条对话缺少有效的用户消息，无法创建会话。",
    toolMissing:"{name} 还没有在这台电脑上保存过对话。请先在 {name} 完成一次对话，再重新选择文件夹。",
+   projectFailed:"未能登记桌面项目，请在 Codex 中添加所选文件夹。",
+   indexFailed:"无法写入 Codex 会话索引，请检查本地数据库后重试。",noIndex:"Codex 尚未建立本地索引，请使用下方命令打开会话文件。",
    saveFailed:"无法保存会话，请检查目标工具的会话目录权限和磁盘空间。"
   },
   migration:{
@@ -341,7 +364,7 @@ export const messages={
    chooseBackup:"选择备份文件",packing:"正在打包并校验全部记录…",backupReady:"备份已生成，请在浏览器下载列表中确认保存。",checking:"正在检查备份文件…",
    confirmTitle:"确认恢复备份",backupTime:"备份时间 {date}",conversations:"对话",aux:"辅助记录",favorites:"收藏",projects:"项目",autoSync:"自动同步",on:"开启",off:"关闭",
    replaceBody:"恢复将替换本机现有的 {n} 条记录和设置。拾页会先在当前档案目录保存一份恢复前的备份。",
-   freshBody:"恢复会将备份中的所有记录和设置写入本机。",autoNote:"恢复后会自动读取本机的 Codex、ZCode 和 WorkBuddy 记录。",
+   freshBody:"恢复会将备份中的所有记录和设置写入本机。",autoNote:"恢复后会自动读取本机的 Codex、ZCode、WorkBuddy 和 Antigravity 记录。",
    replace:"替换并恢复",confirm:"确认恢复",restoring:"正在恢复，请保持拾页运行…",doneTitle:"恢复完成",
    doneBody:"已恢复 {stored} 条记录、{stars} 条收藏和 {projects} 个项目。",previous:"恢复前的备份",view:"查看对话",preRestoreFile:"拾页-恢复前-"
   },
@@ -361,11 +384,11 @@ export const messages={
    confirmChange:"确认更改",moving:"正在复制并校验，请保持拾页运行…",moved:"已更改位置，校验通过，共 {n} 条对话。原文件已保留。",back:"返回设置"
   },
   process:{
-   syncing:"正在同步本机 Codex、ZCode 和 WorkBuddy 对话…",importing:"正在导入 {name} · {i} / {n}",importingLibrary:"正在导入已有档案…",
+   syncing:"正在同步本机 Codex、ZCode、WorkBuddy 和 Antigravity 对话…",importing:"正在导入 {name} · {i} / {n}",importingLibrary:"正在导入已有档案…",
    syncDone:"同步完成，新增 {added} 条，更新 {updated} 条",syncLatest:"本机对话已是最新",importPartial:"新增 {added} 条，更新 {updated} 条，另有 {failed} 项未导入。",
    latest:"已是最新记录",failedSuffix:"，有 {n} 项未能导入，请检查文件。",opening:"档案正在打开，请稍候。",viewGuide:"查看教程"
   },
-  welcome:{title:"把 AI 对话收在一起",body:"Gemini 可粘贴或导入文件，ChatGPT 可导入导出包，Codex、ZCode 和 WorkBuddy 可直接同步。",guide:"导入与导出教程",restore:"从备份恢复"},
+  welcome:{title:"把 AI 对话收在一起",body:"Gemini 可粘贴或导入文件，ChatGPT 可导入导出包，Codex、ZCode、WorkBuddy 和 Antigravity 可直接同步。",guide:"导入与导出教程",restore:"从备份恢复"},
   add:{title:"添加对话",hint:"第一次导入？点击平台旁的教程，按步骤获取文件。"},
   empty:{
    noMatch:"没有找到相关对话",noFavorites:"暂时没有收藏",noBucket:"暂无{label}",noSource:"还没有 {name} 对话",shorter:"换个短一些的关键词试试。",
@@ -373,12 +396,13 @@ export const messages={
    geminiHint:"使用拾页浏览器插件导出对话，再选择插件生成的 JSON 文件。",exportHint:"先从 {name} 导出聊天记录，再导入 ZIP 或 JSON 文件。",
    clear:"清空搜索",browseAll:"浏览全部对话"
   },
+  batch:{projects:"每个目标文件夹对应一个 Codex 项目。要分开保留多个项目，请分别选择文件夹。为避免运行中的 Codex 覆盖项目列表，建议先退出 Codex，导入后再打开。",title:"批量导入到其他工具",scope:"可勾选整个项目或单条对话。当前筛选范围已排除目标工具自身的对话。",all:"全选当前范围",next:"下一步",empty:"当前范围没有可导入的对话",plain:"未归类到项目",count:"已选 {n} / {total} 条",skip:"已批量导入到同一工具、同一目录且内容未变的对话会跳过。",folder:"选择默认文件夹",back:"上一步",start:"导入 {n} 条",progress:"已处理 {n} / {total} 条",result:"已创建 {n} 条 · 跳过 {skipped} 条 · 失败 {failed} 条"},
   bulk:{title:"导出 {n} 条对话",body:"将当前范围的对话分别保存为 Markdown 文件，打包下载为 ZIP。如需换机并保留收藏和设置，请使用「{migration}」。",guide:"查看导出与换机教程",toGemini:"导入到 Gemini App",download:"下载 ZIP"},
   download:{preparing:"正在整理文件…",ready:"已生成文件，请查看浏览器下载列表"},
   copy:{pathCopied:"已复制路径"},
   file:{backup:"拾页备份-",conversations:"拾页对话档案.zip",geminiZip:"Gemini-聊天记录-",markdown:"对话.md",exportDir:"拾页导出-"},
   panels:{nav:"侧栏",list:"对话列表",reader:"阅读区",collapse:"收起{label}",expand:"展开{label}",pixels:"{n} 像素",unsaved:"未能保存布局，本次调整仍然有效。"},
-  header:{menu:"打开侧栏",panes:"显示或收起分栏",guide:"使用教程",bulk:"批量导出"},
+  header:{menu:"打开侧栏",panes:"显示或收起分栏",guide:"使用教程",bulk:"批量导入 / 导出"},
   search:{placeholder:"搜索标题或对话内容"},
   divider:{nav:"调整侧栏宽度",navTitle:"左右拖动调整侧栏宽度，双击恢复默认宽度",list:"调整对话列表宽度",listTitle:"左右拖动调整对话列表宽度，双击恢复默认宽度"},
   list:{sortNewest:"最新优先",sortOldest:"最早优先",more:"加载更多对话"},

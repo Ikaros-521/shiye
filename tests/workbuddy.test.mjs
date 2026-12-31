@@ -29,7 +29,7 @@ function fixture(t){
  db.exec(`CREATE TABLE sessions(id TEXT PRIMARY KEY,cwd TEXT NOT NULL,user_id TEXT NOT NULL,title TEXT,custom_title TEXT,status TEXT NOT NULL DEFAULT 'Pending',
   created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,deleted_at INTEGER,is_playground INTEGER NOT NULL DEFAULT 0,model TEXT,last_activity_at INTEGER,
   source_mode TEXT,mode TEXT,transport TEXT NOT NULL DEFAULT 'local',is_background_automation INTEGER,unread INTEGER NOT NULL DEFAULT 0,pin_order INTEGER NOT NULL DEFAULT 0)`)
- const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'no-codex'),SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_WORKBUDDY:home,CLAUDE_CONFIG_DIR:join(root,'claude')}
+ const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'no-codex'),SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_ANTIGRAVITY:join(root,'no-gravity'),SHIYE_WORKBUDDY:home,CLAUDE_CONFIG_DIR:join(root,'claude')}
  const invoke=(action,args={})=>{
   const r=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('../src/engine.mjs',import.meta.url))],{input:JSON.stringify({action,...args}),encoding:'utf8',env})
   assert.equal(r.status,0,r.stderr)
@@ -83,12 +83,17 @@ test('Sync reads WorkBuddy transcripts once each, keeps only Q&A text and honour
  const list=invoke('list',{source:'workbuddy'}).data
  assert.equal(list.total,4)
  assert.equal(list.counts.workbuddy,4)
+ assert.equal(list.counts.project,4)
+ assert.equal(invoke('list',{bucket:'project',project:list.projects[0].project}).data.total,4)
+ db.prepare('UPDATE sessions SET is_playground=1 WHERE id=?').run(uuid('22222222'))
  assert.deepEqual(list.rows.map(r=>r.title),['Custom title','Index title','Fourth question','AI title only'])
- assert.deepEqual(invoke('read',{id:threadId(uuid('11111111'))}).data,{id:threadId(uuid('11111111')),source:'workbuddy',title:'Index title',stamp:at+100,star:0,model:'hy-1',bucket:'plain',project:'',category:'',
+ assert.deepEqual(invoke('read',{id:threadId(uuid('11111111'))}).data,{id:threadId(uuid('11111111')),source:'workbuddy',title:'Index title',stamp:at+100,star:0,model:'hy-1',bucket:'project',project:list.projects[0].project,category:'Work Space',
   notes:[{role:'user',text:'Question one',at:at+1},{role:'assistant',text:'Answer one',at:at+30}]})
  assert.deepEqual(invoke('read',{id:threadId(uuid('33333333'))}).data.notes.map(m=>m.text),['Third question','Third answer'])
  assert.deepEqual(invoke('sync').data,{added:0,updated:0,same:4,failed:0,report})
 
+ assert.equal(invoke('list',{bucket:'plain'}).data.total,1)
+ assert.equal(invoke('list',{bucket:'project'}).data.total,3)
  fs.appendFileSync(first,JSON.stringify(user('11111111','Follow up',at+1000))+'\n')
  assert.deepEqual(invoke('sync').data,{added:0,updated:1,same:3,failed:0,report})
  assert.deepEqual(invoke('read',{id:threadId(uuid('11111111'))}).data.notes.at(-1),{role:'user',text:'Follow up',at:at+1000})
@@ -108,7 +113,7 @@ test('A copy for WorkBuddy is written in its own transcript shape and listed for
  const result=invoke('createSession',{target:'workbuddy',folder:work,id:source}).data
  assert.match(result.id,/^[0-9a-f-]{36}$/)
  // The workspace folder is named after the path: lower-case drive letter, separators become single dashes.
- const key=work.replace(/^[A-Za-z](?=:)/,d=>d.toLowerCase()).replace(/[\\:]/g,'-').replace(/^-+|-+$/g,'').replace(/-+/g,'-')
+ const key=work.replace(/^[A-Za-z](?=:)/,d=>d.toLowerCase()).replace(/[/\\:]/g,'-').replace(/^-+|-+$/g,'').replace(/-+/g,'-')
  assert.deepEqual({file:result.file,cwd:result.cwd},{file:join(projects,key,result.id+'.jsonl'),cwd:work})
  assert.equal(fs.readFileSync(join(projects,key,result.id+'.acp-session.json'),'utf8'),JSON.stringify({acpSessionId:result.id}))
  const records=lines(result.file)

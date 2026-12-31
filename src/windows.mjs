@@ -58,6 +58,6 @@ export function jsonEntries(file,source){
    $n++
   }
  }finally{$archive.Dispose()}
- `),opts({SHIYE_ZIP:file,SHIYE_DIR:dir,SHIYE_FILTER:source==='chatgpt'?'^conversations(?:[-_][0-9]+)?[.]json$':'^(?:My ?Activity|我的活动(?:记录)?|gemini-conversations)[.]json$'}))
+ `),opts({SHIYE_ZIP:file,SHIYE_DIR:dir,SHIYE_FILTER:source==='antigravity'?'^transcript(?:_full)?[.]jsonl$':source==='chatgpt'?'^conversations(?:[-_][0-9]+)?[.]json$':'^(?:My ?Activity|我的活动(?:记录)?|gemini-conversations)[.]json$'}))
  return fs.readdirSync(dir).map(f=>join(dir,f))
 }

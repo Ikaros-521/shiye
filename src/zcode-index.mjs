@@ -1,8 +1,9 @@
 import {DatabaseSync} from 'node:sqlite'
 import {existsSync} from 'node:fs'
 import {homedir} from 'node:os'
-import {basename,join} from 'node:path'
+import {basename,join,sep} from 'node:path'
 import {randomUUID} from 'node:crypto'
+import {canonical,fold} from './codex-index.mjs'
 import {notice,Notice} from './ui/i18n.mjs'
 
 // ZCode keeps every task twice: the desktop index lists it and the CLI store holds the transcript.
@@ -17,18 +18,48 @@ const visible=`json_extract(m.data,'$.role') IN ('user','assistant') AND json_ex
  AND coalesce(json_extract(m.data,'$.synthetic'),0)=0 AND coalesce(json_extract(p.data,'$.synthetic'),0)=0
  AND coalesce(json_extract(m.data,'$.semantics.uiVisibility'),'visible')='visible'
  AND coalesce(json_extract(m.data,'$.semantics.kind'),'') IN ('','user_prompt','assistant_response')`
+// Desktop project ids differ from the CLI's generated session project ids.
+function projectLookup(){
+ const fallback=s=>({root:s.owner||s.directory})
+ if(!existsSync(indexFile))return fallback
+ let index
+ try{
+  index=new DatabaseSync(indexFile,{readOnly:true})
+  if(!has(index,['projects','project_roots']))return fallback
+  const roots=index.prepare(`SELECT p.name,r.root_path FROM projects p JOIN project_roots r USING(project_id)
+   WHERE p.host_id='local' AND p.deleted=0 ORDER BY r.is_primary DESC,p.position`).all()
+   .map(r=>({name:r.name,root:canonical(r.root_path)})).filter(r=>r.root)
+   .map(r=>({...r,key:fold(r.root)})).sort((a,b)=>b.key.length-a.key.length)
+  const tasks=new Map()
+  if(has(index,['tasks'])){
+   for(const row of index.prepare(`SELECT t.task_id,p.name,r.root_path FROM tasks t JOIN projects p USING(project_id)
+    JOIN project_roots r USING(project_id) WHERE p.deleted=0 AND p.host_id='local' AND r.is_primary=1`).iterate())
+    tasks.set(row.task_id,{root:row.root_path,name:row.name})
+  }
+  return s=>{
+   const cwd=fold(canonical(s.owner||s.directory))
+   return tasks.get(s.id)||roots.find(r=>cwd===r.key||cwd.startsWith(r.key+sep))||{}
+  }
+ }catch{
+  // CLI transcripts remain readable while the optional desktop index is unavailable.
+  return fallback
+ }finally{index?.close()}
+}
+
 export function loadZCode(){
  if(!existsSync(cliFile))return null
  const db=new DatabaseSync(cliFile,{readOnly:true})
  if(!has(db,['session','message','part'])){db.close();throw notice('zcode.indexWarning')}
  db.exec('PRAGMA busy_timeout=5000')
  // Subagent transcripts belong to their parent task; forks are tasks of their own.
- const sessions=db.prepare("SELECT id,title,time_created AS created,time_updated AS updated FROM session WHERE time_deleted IS NULL AND coalesce(task_type,'')<>'subagent_child' ORDER BY time_created").all()
+ const project=projectLookup()
+ const owner=db.prepare("PRAGMA table_info(session)").all().some(c=>c.name==='owner_project_path')?'owner_project_path':'NULL'
+ const sessions=db.prepare(`SELECT id,title,directory,${owner} AS owner,time_created AS created,time_updated AS updated FROM session WHERE time_deleted IS NULL AND coalesce(task_type,'')<>'subagent_child' ORDER BY time_created`).all()
  const parts=db.prepare(`SELECT m.id,json_extract(m.data,'$.role') AS role,m.time_created AS at,
   coalesce(json_extract(m.data,'$.modelId'),json_extract(m.data,'$.model.modelID')) AS model,json_extract(p.data,'$.text') AS text
   FROM message m JOIN part p ON p.message_id=m.id WHERE m.session_id=? AND ${visible} ORDER BY m.time_created,m.sequence,p.sequence`)
  return {
-  sessions,
+  sessions,project,
   read(id){
    const messages=[]
    // One message may span several text parts; the archive keeps one entry per message.

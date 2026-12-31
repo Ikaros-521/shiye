@@ -112,7 +112,7 @@ mark{background:#ffeba4;color:#453a13;border-radius:3px}
 .choice+.choice{border-top:1px solid var(--line)}
 .sourceLogo{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border-radius:11px}
 .sourceLogo svg{width:25px;height:25px}
-.codex{background:#e5efff}.chatgpt{background:#ddf6ed}.gemini{background:#edf0ff}.zcode{background:#e9e6ff}.workbuddy{background:#dff2ff}
+.antigravity{background:#edf0ff}.codex{background:#e5efff}.chatgpt{background:#ddf6ed}.gemini{background:#edf0ff}.zcode{background:#e9e6ff}.workbuddy{background:#dff2ff}
 .choice strong{display:block;font-size:15px;font-weight:600}
 .choice small{display:block;margin-top:4px;color:var(--soft);font-size:13px}
 .choice button{margin-left:auto;min-width:102px;font-size:13px;gap:7px}
@@ -195,7 +195,7 @@ header .manual{margin-left:auto;gap:7px;color:#424c65;padding:0 9px}
 #toast button{color:inherit;text-decoration:underline;text-underline-offset:4px;padding:0 5px}
 #toast button:hover{background:#ffffff1a}
 dialog:has(.guide){width:618px}
-.guideTopics{display:flex;gap:3px;padding:4px;border-radius:11px;background:var(--ghost)}
+.guideTopics{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:11px;background:var(--ghost)}
 .guideTopics button{flex:1;font-size:14px;gap:7px;color:var(--soft);padding:0 10px}
 .guideTopics [aria-pressed=true]{background:white;color:var(--indigo);font-weight:600;box-shadow:0 1px 5px #192d661a}
 .guide h3{margin:22px 0 15px;font-size:17px;font-weight:620}
@@ -307,8 +307,8 @@ dialog:has(.guide){width:618px}
 .markdown .path-ref svg{display:inline;width:14px;height:14px;vertical-align:-2px;margin-left:3px}
 
 .tools .continue-in{padding:0 8px;gap:5px;min-height:35px}
-.session-target{display:flex;gap:4px;background:var(--ghost);padding:4px;border-radius:12px;margin:16px 0}
-.session-target button{flex:1;color:var(--soft)}
+.session-target{display:flex;flex-wrap:wrap;gap:4px;background:var(--ghost);padding:4px;border-radius:12px;margin:16px 0}
+.session-target button{flex:1 1 auto;padding:0 6px;color:var(--soft)}
 .session-target button[aria-pressed=true]{background:var(--paper);color:var(--indigo);box-shadow:0 1px 4px #24275320;font-weight:600}
 .transfer summary{font-size:13px;color:var(--indigo);cursor:pointer;margin:10px 0}
 .transfer footer{flex-wrap:wrap}
@@ -320,4 +320,18 @@ dialog:has(.guide){width:618px}
 .gemini-options label,.gemini-options legend{font-size:14px;font-weight:550}
 .gemini-options textarea{display:block;width:100%;padding:9px 12px;font:inherit;font-size:14px;line-height:1.55;color:var(--ink);border:1px solid var(--line);background:var(--ghost);border-radius:8px;margin:4px 0 9px;resize:vertical}
 .gemini-options textarea:focus{outline:2px solid var(--focus);background:white}
-@media(max-width:540px){.session-target{flex-wrap:wrap}.session-target button{padding:0 6px;font-size:13px}}
+@media(max-width:540px){.session-target button{font-size:13px}}
+
+.batch select{font:inherit;color:var(--ink);background:var(--ghost);padding:9px 12px;border:1px solid var(--line);border-radius:9px;width:100%}
+.batchRows{max-height:38vh;overflow:auto;margin-top:12px;overflow-wrap:anywhere;font-size:14px;scrollbar-width:thin}
+.batchRows summary,.batchRows section{padding:12px 4px;border-top:1px solid var(--line)}
+.batchRows summary{font-weight:600;cursor:pointer}
+.batchRows label{display:flex;gap:10px;align-items:flex-start;padding:8px 4px 8px 24px;cursor:pointer}
+.batchRows label:hover{background:var(--ghost)}
+.batchRows small{display:block;color:var(--soft);margin-top:4px}
+.batchRows .link{float:right;margin-left:8px}
+.batchRows code,.batchRows .file-path{display:block;user-select:text;margin:6px 0}
+.batch .file-path:empty{display:none}
+.batch input{accent-color:var(--indigo)}
+#picked{margin-right:auto;font-size:14px}
+dialog [data-do=batch]{margin:6px 0 22px}

@@ -23,7 +23,7 @@ function fixture(t){
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  const folder=join(root,"演示 & 'Project"),id='a'.repeat(32),title='订单系统'
  fs.mkdirSync(folder)
- const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'codex'),SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_WORKBUDDY:join(root,'no-workbuddy'),CLAUDE_CONFIG_DIR:join(root,'claude')}
+ const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'codex'),SHIYE_ZCODE:join(root,'no-zcode'),SHIYE_ANTIGRAVITY:join(root,'no-gravity'),SHIYE_WORKBUDDY:join(root,'no-workbuddy'),CLAUDE_CONFIG_DIR:join(root,'claude')}
  function invoke(action,args={}){
   const r=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('../src/engine.mjs',import.meta.url))],
    {input:JSON.stringify({action,id,folder,...args}),encoding:'utf8',env})
@@ -96,4 +96,86 @@ test('Codex App opens only matching local, unarchived UUIDs',()=>{
  index.threads.get(id).archived=1
  assert.throws(()=>originalCodexUrl(archiveId(id),index),/not found/)
  for(const value of [id+'?prompt=x','new',id+'/extra','https://example.org',null])assert.throws(()=>codexThreadUrl(value),/Invalid/)
+})
+
+test('batch creates independent copies, skips repeats and isolates failures',t=>{
+ const {invoke,root,folder}=fixture(t)
+ const db=new DatabaseSync(join(root,'archive.sqlite'))
+ fs.mkdirSync(join(root,'codex'))
+ const index=new DatabaseSync(join(root,'codex','state_5.sqlite'))
+ index.exec('CREATE TABLE threads(id TEXT PRIMARY KEY,rollout_path TEXT NOT NULL,cwd TEXT,title TEXT,has_user_event INTEGER,first_user_message TEXT)')
+ const second='b'.repeat(32),native='c'.repeat(32)
+ const insert=db.prepare('INSERT INTO threads VALUES (?,?,?,2,?,0,?)')
+ insert.run(second,'chatgpt','Other',JSON.stringify(notes),'')
+ insert.run(native,'codex','Original',JSON.stringify(notes),'')
+ db.close()
+ const rows=invoke('candidates',{star:true}).data
+ assert.equal(rows.length,1)
+ const items=[rows[0].id,'missing',second,native].map(id=>({id,folder}))
+ const copy=()=>invoke('createSessions',{target:'codex',items}).data
+ const first=copy()
+ assert.match(first[0].command,/^codex resume /)
+ assert.ok(first[1].error)
+ assert.notEqual(first[2].command,first[0].command)
+ const indexed=index.prepare('SELECT * FROM threads').all()
+ assert.equal(indexed.length,2)
+ for(const row of indexed){
+  assert.equal(row.cwd,folder)
+  assert.equal(row.first_user_message,notes[0].text)
+  assert.equal(row.has_user_event,1)
+  assert.equal(records(row.rollout_path)[0].payload.id,row.id)
+  assert.ok(first.some(r=>r.sessionId===row.id))
+ }
+ index.close()
+ assert.equal(first[3].skipped,true)
+ assert.equal(copy().filter(x=>x.skipped).length,3)
+ assert.equal(fs.readdirSync(join(root,'codex','sessions'),{recursive:true}).filter(f=>f.endsWith('.jsonl')).length,2)
+})
+
+test('a failed Codex index insert leaves the batch retryable',t=>{
+ const {invoke,root,folder}=fixture(t)
+ fs.mkdirSync(join(root,'codex'))
+ const index=new DatabaseSync(join(root,'codex','state_5.sqlite'))
+ index.exec('CREATE TABLE threads(id TEXT PRIMARY KEY,rollout_path TEXT,required TEXT NOT NULL)')
+ const items=[{id:invoke('candidates').data[0].id,folder}]
+ const copy=()=>invoke('createSessions',{target:'codex',items}).data[0]
+ assert.ok(copy().error)
+ assert.equal(fs.readdirSync(join(root,'codex','sessions'),{recursive:true}).filter(f=>f.endsWith('.jsonl')).length,0)
+ index.exec('ALTER TABLE threads DROP COLUMN required')
+ assert.ok(copy().sessionId)
+ assert.equal(copy().skipped,true)
+ index.close()
+})
+
+test('retry registers missing Codex desktop roots once per destination without duplicating threads',t=>{
+ const {invoke,root,folder}=fixture(t)
+ const items=[{id:invoke('candidates').data[0].id,folder}]
+ const copy=()=>invoke('createSessions',{target:'codex',items}).data[0]
+ const first=copy().sessionId
+ assert.ok(first)
+ const desktop=new DatabaseSync(join(root,'codex','.codex-global-state.sqlite'))
+ desktop.exec("CREATE TABLE settings(scope,key,value,PRIMARY KEY(scope,key))")
+ const state=new DatabaseSync(join(root,'codex','state_5.sqlite'))
+ state.exec(`CREATE TABLE projects(id PRIMARY KEY,name,position,created_at_ms,updated_at_ms);
+ CREATE TABLE project_roots(project_id,position,path);
+ CREATE TABLE project_idempotency_keys(key PRIMARY KEY,project_id,created_at_ms);
+ CREATE TABLE threads(id PRIMARY KEY,rollout_path,cwd,project_id,archived DEFAULT 0)`)
+ state.prepare('INSERT INTO threads(id,cwd) VALUES(?,?)').run(first,folder)
+ assert.deepEqual(copy(),{id:items[0].id,sessionId:first,skipped:true})
+ assert.ok(copy().skipped)
+ const next=join(root,'another')
+ fs.mkdirSync(next)
+ items[0].folder=next
+ assert.ok(copy().sessionId)
+ const assignments=JSON.parse(desktop.prepare("SELECT value FROM settings WHERE key='thread-project-assignments'").get().value)
+ assert.equal(Object.keys(assignments).length,2)
+ const projects=JSON.parse(desktop.prepare("SELECT value FROM settings WHERE scope='global' AND key='local-projects'").get().value)
+ const roots=state.prepare('SELECT key,path FROM project_roots JOIN project_idempotency_keys USING(project_id) ORDER BY project_roots.rowid').all()
+ assert.deepEqual(roots.map(r=>r.path),[folder,next])
+ assert.equal(Object.keys(projects).length,2)
+ assert.equal(assignments[first].projectId,roots[0].key)
+ assert.equal(state.prepare('SELECT count(*) AS n FROM threads JOIN project_roots USING(project_id) WHERE cwd=path').get().n,2)
+ for(const {key,path} of roots)assert.deepEqual(projects[key].rootPaths,[path])
+ state.close()
+ desktop.close()
 })

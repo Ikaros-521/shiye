@@ -20,6 +20,8 @@ const session=randomBytes(32).toString('hex')
 const launched=process.argv.includes('--launcher')
 const launchedBy=process.ppid
 setLanguage(language())
+const batchFolders=new Map()
+const batchCodexIds=new Set()
 let origin,mutating=false,choosing=false,pending,project,created
 const runFile=promisify(execFile)
 async function pickFolder(forSession=false){
@@ -52,8 +54,8 @@ async function launchSession({cwd,command}){
  end run`,'--',cwd,command],{timeout:60000})
 }
 const json=(res,data,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data))}
-const actions=new Set(['lang','layout','status','list','read','star','auto','sync','existing','import','export','storage','reveal','pick','move','backup','inspect','restore','pickProject','createSession','launchSession','openCodex'])
-const sources=['codex','zcode','workbuddy','gemini','chatgpt']
+const actions=new Set(['lang','layout','status','list','read','star','auto','sync','existing','import','export','storage','reveal','pick','move','backup','inspect','restore','pickProject','createSession','launchSession','openCodex','candidates','createSessions'])
+const sources=['codex','zcode','workbuddy','antigravity','gemini','chatgpt']
 function call(args){
  const place=location()
  if(place.custom&&!place.available)throw Error(missing)
@@ -92,7 +94,7 @@ async function handle(req,res){
  if(req.method!=='POST'||req.headers['x-shiye']!==session)return json(res,{error:t('server.auth')},403)
  const action=url.pathname.slice(1)
  if(!actions.has(action))return json(res,{},404)
- const mut=['sync','import','existing','star','auto','move','restore','backup','createSession'].includes(action)
+ const mut=['sync','import','existing','star','auto','move','restore','backup','createSession','createSessions'].includes(action)
  if(mut&&mutating)return json(res,{error:t('server.busy')},409)
  if(mut)mutating=true
  let scratch
@@ -118,7 +120,7 @@ async function handle(req,res){
   }
   if(action==='import'){
    const src=url.searchParams.get('source')
-   if(!['chatgpt','gemini'].includes(src))throw notice('server.sourceFirst')
+   if(!['chatgpt','gemini','antigravity'].includes(src))throw notice('server.sourceFirst')
    const size=Number(req.headers['content-length'])
    if(!size||size>2**31)throw notice('server.tooLarge')
    scratch=await mkdtemp(join(tmpdir(),'shiye-'))
@@ -133,15 +135,30 @@ async function handle(req,res){
     if(x.lang!==undefined)setLanguage(language(String(x.lang)))
     return json(res,{data:{lang:getLanguage()}})
    }
-   if(action==='pickProject')return json(res,{data:await pickFolder(true)})
+   if(action==='pickProject'){
+    const choice=await pickFolder(true)
+    if(choice&&x.batch){
+     batchFolders.set(choice.token,choice.folder)
+     project=null
+    }
+    return json(res,{data:choice})
+   }
+   if(action==='createSessions'){
+    if(!Array.isArray(x.items)||x.items.length>50)throw notice('server.inputTooLong')
+    args.target=x.target
+    args.items=x.items.map(({id,token})=>{
+     if(!batchFolders.has(token))throw notice('server.rechooseProject')
+     return {id,folder:batchFolders.get(token)}
+    })
+   }
    if(action==='openCodex'){
     // Only dispatch local thread IDs from the Codex index or the session we just wrote.
     let link
     if(x.original===true){
      link=originalCodexUrl(x.id)
     }else{
-     if(created?.target!=='codex'||created.id!==x.id)throw notice('server.sessionExpired')
-     link=codexThreadUrl(created.id)
+     if(!batchCodexIds.has(x.id)&&(created?.target!=='codex'||created.id!==x.id))throw notice('server.sessionExpired')
+     link=codexThreadUrl(x.id)
     }
     await (win?openBrowser(link):runFile('/usr/bin/open',[link],{timeout:15000})).catch(()=>{
      throw notice('server.codexUnavailable')
@@ -159,7 +176,7 @@ async function handle(req,res){
     return json(res,{data:true})
    }
    if(action==='layout')return json(res,{data:panelLayout(x.layout)})
-   if(action==='export'&&x.format==='gemini')args.format='gemini'
+   if(action==='export'&&['gemini','antigravity'].includes(x.format))args.format=x.format
    args.source=sources.includes(x.source)?x.source:''
    args.bucket=['plain','project','aux'].includes(x.bucket)?x.bucket:''
    args.project=typeof x.project==='string'&&/^[a-f0-9]{32}$/.test(x.project)?x.project:''
@@ -182,7 +199,7 @@ async function handle(req,res){
   }
   if(action==='export'){
    scratch=await mkdtemp(join(tmpdir(),'shiye-'))
-   const zip=!args.id||args.format==='gemini'
+   const zip=!args.id||!!args.format
    args.path=zip?scratch:join(scratch,t('file.markdown'))
    const {path,n}=await call(args)
    if(!n)throw notice('server.nothingToExport')
@@ -198,6 +215,9 @@ async function handle(req,res){
    return
   }
   const data=await call(args)
+  if(action==='createSessions'&&args.target==='codex'){
+   for(const row of data)if(row.sessionId)batchCodexIds.add(row.sessionId)
+  }
   if(action==='createSession'){
    created={...data,target:args.target}
    if(project?.folder===args.folder)project=null

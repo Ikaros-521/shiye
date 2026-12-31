@@ -36,7 +36,7 @@ function fixture(t){
   pinned INTEGER NOT NULL DEFAULT 0,pinned_at INTEGER,deleted INTEGER NOT NULL DEFAULT 0,deleted_at INTEGER,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
  CREATE UNIQUE INDEX projects_host_name ON projects(host_id,name) WHERE deleted=0;
  CREATE TABLE project_roots(project_id TEXT,root_path TEXT,position INTEGER,is_primary INTEGER)`)
- const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'no-codex'),SHIYE_ZCODE:home,SHIYE_WORKBUDDY:join(root,'no-workbuddy'),CLAUDE_CONFIG_DIR:join(root,'claude')}
+ const env={...process.env,SHIYE_LANG:'en',SHIYE_LIBRARY:root,SHIYE_CODEX:join(root,'no-codex'),SHIYE_ZCODE:home,SHIYE_ANTIGRAVITY:join(root,'no-gravity'),SHIYE_WORKBUDDY:join(root,'no-workbuddy'),CLAUDE_CONFIG_DIR:join(root,'claude')}
  const invoke=(action,args={})=>{
   const r=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('../src/engine.mjs',import.meta.url))],{input:JSON.stringify({action,...args}),encoding:'utf8',env})
   assert.equal(r.status,0,r.stderr)
@@ -62,7 +62,7 @@ function message(cli,{session:id,msg,role,at,parts,...extra}){
 const text=(value,extra={})=>({type:'text',text:value,...extra})
 
 test('Sync reads ZCode tasks and forks only, keeps visible Q&A text and skips unchanged sessions',t=>{
- const {cli,invoke}=fixture(t)
+ const {cli,index,invoke}=fixture(t)
  const at=1765000000000
  session(cli,{id:'sess_a',title:'Task A',updated:at+50})
  message(cli,{session:'sess_a',msg:'m1',role:'user',at,parts:[text('First question')],semantics:{kind:'user_prompt',uiVisibility:'visible'}})
@@ -86,11 +86,18 @@ test('Sync reads ZCode tasks and forks only, keeps visible Q&A text and skips un
  assert.equal(list.counts.zcode,2)
  assert.ok(list.last.zcode>0&&list.synced===list.last.zcode)
  const id=threadId('sess_a')
- assert.deepEqual(invoke('read',{id}).data,{id,source:'zcode',title:'Task A',stamp:at+50,star:0,model:'GLM-9',bucket:'plain',project:'',category:'',
+ assert.deepEqual(invoke('read',{id}).data,{id,source:'zcode',title:'Task A',stamp:at+50,star:0,model:'GLM-9',bucket:'plain',project:'',category:'Session',
   notes:[{role:'user',text:'First question',at},{role:'assistant',text:'First answer',at:at+10},{role:'user',text:'Old format',at:at+40},{role:'assistant',text:'Part two\n\nPart three',at:at+50}]})
  assert.deepEqual(invoke('read',{id:threadId('sess_fork')}).data.notes,[{role:'user',text:'Fork question',at:at+60}])
  assert.deepEqual(invoke('sync').data,{added:0,updated:0,same:2,failed:0,report})
 
+ index.exec("INSERT INTO projects VALUES('p','local','Demo',0,0,0,NULL,0,NULL,1,1)")
+ index.prepare('INSERT INTO project_roots VALUES(?,?,0,1)').run('p','C:\\work')
+ assert.equal(invoke('sync').data.same,2)
+ const groups=invoke('list',{bucket:'project'}).data
+ assert.equal(groups.total,2)
+ assert.equal(groups.projects[0].category,'Demo')
+ assert.equal(invoke('list',{bucket:'plain'}).data.total,0)
  cli.prepare('UPDATE session SET time_updated=? WHERE id=?').run(at+500,'sess_a')
  message(cli,{session:'sess_a',msg:'m7',role:'user',at:at+500,parts:[text('Follow up')]})
  assert.deepEqual(invoke('sync').data,{added:0,updated:1,same:1,failed:0,report})
@@ -174,7 +181,7 @@ test('Without a usable ZCode store nothing is written and the other tools still 
  fs.rmSync(home,{recursive:true})
  const missing='ZCode has not saved any conversations on this computer yet. Finish a conversation in ZCode first, then choose the folder again.'
  assert.equal(invoke('createSession',{target:'zcode',folder,id:source}).error,missing)
- assert.equal(invoke('sync').error,'No Codex, ZCode or WorkBuddy records were found on this computer yet. Finish a local conversation in one of them first.')
+ assert.equal(invoke('sync').error,'No Codex, ZCode, WorkBuddy or Antigravity records were found on this computer yet. Finish a local conversation in one of them first.')
  // A store from an unknown ZCode version is reported, not imported, and does not hide the problem.
  fs.mkdirSync(join(home,'cli','db'),{recursive:true})
  fs.mkdirSync(join(home,'v2'))
