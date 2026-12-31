@@ -2,9 +2,9 @@ import {setupPanels} from './panels.mjs'
 import {preview,highlighter,excerpt} from './preview.mjs'
 import {t,has,setLanguage,getLanguage,htmlLanguage,formatDate as date} from './i18n.mjs'
 const $=s=>document.querySelector(s)
-const names={codex:'Codex',zcode:'ZCode',workbuddy:'WorkBuddy',chatgpt:'ChatGPT',gemini:'Gemini'}
+const names={codex:'Codex',zcode:'ZCode',workbuddy:'WorkBuddy',antigravity:'Antigravity',chatgpt:'ChatGPT',gemini:'Gemini'}
 // Tools whose conversations are read from this computer rather than imported from a file.
-const local=['codex','zcode','workbuddy']
+const local=['codex','zcode','workbuddy','antigravity']
 const key=location.hash.slice(1)||sessionStorage.getItem('shiye')
 if(location.hash){sessionStorage.setItem('shiye',key);history.replaceState(null,'','/')}
 const windows=/Win/i.test(navigator.platform)
@@ -34,7 +34,7 @@ const icons={
  globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z'
 }
 function icon(n,cls=''){
- const inner=n==='codex'?'<path fill="#2775e9" stroke="none" d="M6 20C-1 20-2 9 5 8A7.5 7.5 0 0 1 19 9c6 1 6 11-1 11Z"/><path d="m7.5 10 3.3 3-3.3 3m5 0h4" stroke="white" stroke-width="1.9"/>':n==='gemini'?'<path stroke="none" fill="url(#gem)" d="M12 0Q13.6 10.6 24 12 13.7 13.5 12 24 10.3 13.5 0 12 10.4 10.5 12 0Z"/>':n==='zcode'?'<rect x="2" y="2" width="20" height="20" rx="5.5" fill="#5148d6" stroke="none"/><path d="M8.5 8.5h7l-7 7h7" stroke="white" stroke-width="1.9"/>':n==='workbuddy'?'<circle cx="12" cy="12" r="10.5" fill="#1f8fff" stroke="none"/><path d="m6.5 9 2 6.5L12 9.5l3.5 6 2-6.5" stroke="white" stroke-width="1.9"/>':n==='chatgpt'?Array.from({length:6},(_,i)=>'<path stroke="#087b67" stroke-width="1.65" transform="rotate('+60*i+' 12 12)" d="M12 8.5 17.1 11.45V16A5.2 5.2 0 0 1 7.3 18.45"/>').join(''):'<path d="'+icons[n]+'"/>'
+ const inner=n==='antigravity'?'<path d="M3 18Q7 17 10 7Q12 2 14 7Q17 17 21 18" stroke="#5269de" stroke-width="3"/>':n==='codex'?'<path fill="#2775e9" stroke="none" d="M6 20C-1 20-2 9 5 8A7.5 7.5 0 0 1 19 9c6 1 6 11-1 11Z"/><path d="m7.5 10 3.3 3-3.3 3m5 0h4" stroke="white" stroke-width="1.9"/>':n==='gemini'?'<path stroke="none" fill="url(#gem)" d="M12 0Q13.6 10.6 24 12 13.7 13.5 12 24 10.3 13.5 0 12 10.4 10.5 12 0Z"/>':n==='zcode'?'<rect x="2" y="2" width="20" height="20" rx="5.5" fill="#5148d6" stroke="none"/><path d="M8.5 8.5h7l-7 7h7" stroke="white" stroke-width="1.9"/>':n==='workbuddy'?'<circle cx="12" cy="12" r="10.5" fill="#1f8fff" stroke="none"/><path d="m6.5 9 2 6.5L12 9.5l3.5 6 2-6.5" stroke="white" stroke-width="1.9"/>':n==='chatgpt'?Array.from({length:6},(_,i)=>'<path stroke="#087b67" stroke-width="1.65" transform="rotate('+60*i+' 12 12)" d="M12 8.5 17.1 11.45V16A5.2 5.2 0 0 1 7.3 18.45"/>').join(''):'<path d="'+icons[n]+'"/>'
  const pane={panelLeft:4,panelCenter:10,panelRight:16}[n]
  const fill=pane?'<rect x="'+pane+'" y="6" width="4" height="12" rx="0.6" stroke="none" fill="none"/>':''
  return '<svg aria-hidden="true" class="'+cls+'" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+inner+fill+'</svg>'
@@ -88,9 +88,9 @@ function nav(){
  report.hidden=!state.syncReport
  report.classList.toggle('warn',!!(state.syncReport?.failed||state.syncReport?.report?.warning))
  const button=(scope,text,logo,count,selected)=>'<button data-do="scope" data-scope="'+scope+'" title="'+esc(text)+'" class="'+(selected?'active':'')+'" aria-pressed="'+selected+'">'+icon(logo)+'<span>'+esc(text)+'</span><small>'+count+'</small></button>'
- $('#folders').innerHTML=button('',t('nav.all'),'all',c.allCount,!star&&!source)+button('stars',t('favorites.title'),'star',c.stars,star)
+ $('#folders').innerHTML=button('',t('nav.all'),'all',c.allCount,!star&&!source&&!bucket)+button('stars',t('favorites.title'),'star',c.stars,star)
  $('#sources').innerHTML=Object.entries(names).map(([s,name])=>button(s,name,s,c[s]||0,source===s&&!bucket)).join('')
- $('#classification').hidden=!c.codex&&!c.aux
+ $('#classification').hidden=!c.plain&&!c.project&&!c.aux
  $('#groups').innerHTML=button('plain',l.plain,'all',c.plain||0,bucket==='plain')+
   button('project',l.project,'folder',c.project||0,bucket==='project'&&!project)+
   state.projects.map(p=>button('p-'+p.project,p.category,'folder',p.n,project===p.project)).join('')+
@@ -127,6 +127,7 @@ function choices(){
   return `<div class="choice">
    <div class="sourceLogo ${s}">${icon(s)}</div>
    <div class="choiceInfo"><strong>${name}</strong><small>${subtitle}</small></div>
+   ${s==='antigravity'?'<button class="link" data-do="choose" data-src="antigravity">'+t('gravity.file')+'</button>':''}
    ${tutorialLink(s)}
    <button class="${sync?'primary':'secondary'}" data-do="${sync?'sync':s==='gemini'?'geminiImport':'choose'}" data-src="${s}">${icon(sync?'sync':'upload')}${sync?t('choice.sync'):s==='gemini'?t('choice.import'):t('choice.file')}</button>
   </div>`
@@ -165,6 +166,10 @@ function guides(){
    steps:steps('zcode',{sync:t('nav.sync'),continue:t('reader.continue'),migration:t('nav.migration')}),
    trouble:g('zcode.trouble')
   },
+  antigravity:{
+   name:'Antigravity',title:g('antigravity.title'),steps:steps('antigravity',{sync:t('nav.sync'),continue:t('reader.continue')}),
+   trouble:g('antigravity.trouble')
+  },
   workbuddy:{
    name:'WorkBuddy',title:g('workbuddy.title'),
    steps:steps('workbuddy',{sync:t('nav.sync'),continue:t('reader.continue'),migration:t('nav.migration')}),
@@ -182,7 +187,7 @@ function showGuide(topic,focusTab=false){
   const key=Object.hasOwn(all,topic)?topic:'gemini'
   const guide=all[key]
   const file=key==='gemini'||key==='chatgpt'
-  const controls=file?'<button class="primary" data-do="choose" data-src="'+key+'">'+icon('upload')+t('guide.import',{name:guide.name})+'</button>':
+  const controls=key==='antigravity'?'<button class="secondary" data-do="choose" data-src="antigravity">'+icon('upload')+t('gravity.file')+'</button><button class="primary" data-do="sync" data-src="antigravity">'+t('nav.sync')+'</button>':file?'<button class="primary" data-do="choose" data-src="'+key+'">'+icon('upload')+t('guide.import',{name:guide.name})+'</button>':
   local.includes(key)?'<button class="secondary" data-do="settings">'+t('nav.settings')+'</button><button class="primary" data-do="sync" data-src="'+key+'">'+icon('sync')+t('nav.sync')+'</button>':
   '<button class="secondary" data-do="bulk" '+(total?'':'disabled')+'>'+t('header.bulk')+'</button><button class="primary" data-do="migration">'+t('nav.migration')+'</button>'
  const tabs=Object.entries(all).map(([k,g])=>'<button data-do="help" data-guide="'+k+'" aria-pressed="'+(key===k)+'">'+(k==='export'?'':icon(k))+g.name+'</button>').join('')
@@ -213,7 +218,7 @@ async function refresh(more=false){
  if(v!==version)return
  state=data;total=data.total;rows=more?[...rows,...data.rows]:data.rows
  nav()
- const empty=!state.counts.stored&&!query&&!star&&!source
+ const empty=!state.counts.stored&&!query&&!star&&!source&&!bucket
  $('#empty').hidden=!empty
  $('#library').hidden=reader.hidden=empty
  panels.setEmpty(empty)
@@ -368,8 +373,132 @@ function openCodex(id,original=false){
   $('#transferStatus').textContent=original?t('session.codexOriginal'):t('session.codexNew',{terminal:t('session.continueTerminal')})
  })
 }
+function gravityExport(thread){
+ const params=thread?{id:thread.id}:opt()
+ panel(t('gravity.title'),`<div class="transfer gemini-options">
+  <h3>${thread?esc(thread.title):t('bulk.title',{n:total})}</h3>
+  <p>${t('gravity.body')}</p>
+  ${thread?'<button class="primary" data-do="copyAll">'+icon('copy')+t('gemini.copyQA')+'</button>':''}
+  <button class="secondary" id="gravityZip">${icon('export')}${t('gravity.zip')}</button>
+  <div id="transferStatus" role="status"></div>
+  <footer><button class="secondary" id="gravityBack">${t('back')}</button><button class="primary" data-do="close">${t('done')}</button></footer>
+ </div>`)
+ $('#gravityBack').onclick=()=>thread?continueIn(thread):action($('#bulk'))
+ $('#gravityZip').onclick=()=>transfer(t('download.preparing'),async()=>{
+  const data=await request('export',{...params,format:'antigravity'})
+  download(data,'Antigravity-'+(thread?thread.id.slice(0,8):new Date().toLocaleDateString('sv-SE'))+'.zip')
+  $('#transferStatus').textContent=t('download.ready')
+ })
+}
+async function batchImport(){
+ const rows=await request('candidates',opt())
+ if(!modal.open)return
+ const targets={codex:'Codex','claude-code':'Claude Code',zcode:'ZCode',workbuddy:'WorkBuddy'}
+ let target='codex',groups=[],selected=new Set(),defaultFolder
+ const folders=new Map()
+ function choose(){
+  panel(t('batch.title'),`<div class="transfer batch">
+   <select id="destination" aria-label="${t('session.targets')}">${Object.entries(targets).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select>
+   <p>${t('batch.scope')}</p>
+   <label><input type="checkbox" id="selectScope"> ${t('batch.all')}</label>
+   <div class="batchRows"></div>
+   <footer><span id="picked"></span><button class="primary" id="review">${t('batch.next')}</button></footer>
+  </div>`)
+  $('#destination').value=target
+  $('#destination').onchange=e=>{target=e.target.value;selected.clear();render()}
+  $('#review').onclick=review
+  render()
+ }
+ function render(){
+  const byProject=new Map()
+  for(const row of rows){
+   if(row.source===target)continue
+   if(!byProject.has(row.project))byProject.set(row.project,[])
+   byProject.get(row.project).push(row)
+  }
+  groups=[...byProject].map(([key,items])=>({key,items,name:key?items[0].category:t('batch.plain')}))
+  $('.batchRows').innerHTML=groups.map(({name,items})=>`<details ${groups.length===1?'open':''}>
+   <summary><input type="checkbox" aria-label="${esc(name)}"> ${esc(name)} · ${items.length}</summary>
+   ${items.map(r=>`<label><input type="checkbox" value="${esc(r.id)}"><span>${esc(r.title)}<small>${names[r.source]} · ${esc(date(r.stamp))}</small></span></label>`).join('')}
+  </details>`).join('')||t('batch.empty')
+  const boxes=[...modal.querySelectorAll('.batchRows label input')]
+  const summaries=[...modal.querySelectorAll('summary input')]
+  function update(){
+   for(const box of boxes)box.checked=selected.has(box.value)
+   summaries.forEach((box,i)=>{
+    const items=groups[i].items,n=items.filter(r=>selected.has(r.id)).length
+    box.checked=n===items.length
+    box.indeterminate=n>0&&!box.checked
+   })
+   $('#selectScope').checked=boxes.length>0&&selected.size===boxes.length
+   $('#selectScope').indeterminate=selected.size>0&&selected.size<boxes.length
+   $('#picked').textContent=t('batch.count',{n:selected.size,total:boxes.length})
+   $('#review').disabled=!selected.size
+  }
+  function toggle(items,checked){
+   for(const {id} of items)checked?selected.add(id):selected.delete(id)
+   update()
+  }
+  $('#selectScope').onchange=e=>toggle(groups.flatMap(g=>g.items),e.target.checked)
+  summaries.forEach((box,i)=>box.onchange=()=>toggle(groups[i].items,box.checked))
+  for(const box of boxes)box.onchange=()=>toggle([{id:box.value}],box.checked)
+  update()
+ }
+ function review(){
+  const chosen=groups.map(g=>({...g,items:g.items.filter(r=>selected.has(r.id))})).filter(g=>g.items.length)
+  panel(targets[target]+' · '+t('batch.start',{n:selected.size}),`<div class="transfer batch">
+   <p>${t('session.body')} ${t('batch.skip')}</p>
+   ${target==='codex'?'<p>'+t('batch.projects')+'</p>':''}
+   <button class="secondary" id="defaultFolder">${t('batch.folder')}</button>
+   <div class="file-path" id="defaultPath"></div>
+   <div class="batchRows">${chosen.map(g=>`<section><button class="link">${t('session.chooseFolder')}</button>
+    <strong>${esc(g.name)} · ${g.items.length}</strong><div class="file-path"></div></section>`).join('')}</div>
+   <div id="transferStatus" role="status"></div>
+   <footer><button class="secondary" id="previous">${t('batch.back')}</button><button class="primary" id="startBatch">${t('batch.start',{n:selected.size})}</button></footer>
+  </div>`)
+  const destination=g=>folders.get(g.key)||defaultFolder
+  const sections=[...modal.querySelectorAll('.batchRows section')]
+  function paths(){
+   $('#defaultPath').textContent=defaultFolder?.folder||''
+   sections.forEach((section,i)=>section.querySelector('div').textContent=destination(chosen[i])?.folder||'')
+   $('#startBatch').disabled=!chosen.every(destination)
+  }
+  const pick=async group=>{
+   await transfer(t('session.picking'),async()=>{
+    const choice=await request('pickProject',{batch:true})
+    $('#transferStatus').textContent=''
+    if(!choice)return
+    if(group)folders.set(group.key,choice)
+    else defaultFolder=choice
+   })
+   paths()
+  }
+  $('#previous').onclick=choose
+  $('#defaultFolder').onclick=()=>pick()
+  sections.forEach((section,i)=>section.querySelector('button').onclick=()=>pick(chosen[i]))
+  paths()
+  $('#startBatch').onclick=()=>transfer(t('session.creating'),async()=>{
+   const items=chosen.flatMap(g=>g.items.map(({id})=>({id,token:destination(g).token})))
+   const results=[]
+   for(let i=0;i<items.length;i+=50){
+    $('#transferStatus').textContent=t('batch.progress',{n:i,total:items.length})
+    results.push(...await request('createSessions',{target,items:items.slice(i,i+50)}))
+   }
+   const failed=results.filter(r=>r.error),skipped=results.filter(r=>r.skipped).length
+   const titles=new Map(rows.map(r=>[r.id,r.title]))
+   panel(targets[target],`<div class="transfer"><h3>${t('batch.result',{n:results.length-skipped-failed.length,skipped,failed:failed.length})}</h3>
+    <p>${t(({codex:'session.codexSame','claude-code':'session.claudeOpen',zcode:'session.zcodeOpen',workbuddy:'session.workbuddyOpen'})[target])}</p>
+    <div class="batchRows">${results.filter(r=>r.error||r.warning||r.command).map(r=>`<section>${target==='codex'&&r.sessionId?`<button class="link" data-resume="${esc(r.sessionId)}">${t('session.openCodex')}</button>`:''}${esc(titles.get(r.id))}<div class="warning">${esc(r.error||r.warning)}</div><code>${esc(r.command)}</code></section>`).join('')}</div>
+    <div id="transferStatus" role="status"></div>
+    <footer><button class="primary" data-do="close">${t('done')}</button></footer></div>`)
+   for(const button of modal.querySelectorAll('[data-resume]'))button.onclick=()=>openCodex(button.dataset.resume)
+  })
+ }
+ choose()
+}
+
 function continueIn(thread){
- const targets={codex:'Codex App / CLI','claude-code':'Claude Code',zcode:'ZCode',workbuddy:'WorkBuddy',gemini:'Gemini App'}
+ const targets={codex:'Codex App / CLI','claude-code':'Claude Code',zcode:'ZCode',workbuddy:'WorkBuddy',antigravity:'Antigravity',gemini:'Gemini App'}
  let projectChoice,target='codex'
  panel(t('session.title'),`<div class="transfer">
   <h3>${esc(thread.title)}</h3>
@@ -391,6 +520,7 @@ function continueIn(thread){
  const choose=$('#chooseProject'),create=$('#createSession')
  const buttons=modal.querySelectorAll('[data-target]')
  for(const button of buttons)button.onclick=()=>{
+  if(button.dataset.target==='antigravity')return gravityExport(thread)
   if(button.dataset.target==='gemini')return geminiExport(thread)
   target=button.dataset.target
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))
@@ -624,7 +754,7 @@ async function action(b){
   const scope=b.dataset.scope||''
   project=scope.startsWith('p-')?scope.slice(2):''
   bucket=project?'project':Object.hasOwn(labels(),scope)?scope:''
-  star=scope==='stars';source=bucket?'codex':star?'':scope
+  star=scope==='stars';source=bucket||star?'':scope
   active='';query=input.value='';current=null;readVersion++;reader.replaceChildren()
   document.body.classList.remove('reading');await refresh();break
  }
@@ -639,8 +769,9 @@ async function action(b){
  case 'location':case 'settings':await settings();break
  case 'help':showGuide(b.dataset.guide||source,b.closest('.guideTopics'));break
  case 'geminiImport':geminiImport();break
+ case 'gravityExport':gravityExport();break
  case 'geminiExport':geminiExport();break
- case 'choose':fileSource=b.dataset.src;$('#picker').accept='.zip,.json';$('#picker').click();break
+ case 'choose':fileSource=b.dataset.src;$('#picker').accept=fileSource==='antigravity'?'.zip,.jsonl':'.zip,.json';$('#picker').click();break
  case 'lang':await switchLanguage();break
  case 'favorite':{
   const id=current.id,was=current.star,scroll=$('#body').scrollTop
@@ -653,7 +784,8 @@ async function action(b){
  case 'copy':case 'copyAll':
   await navigator.clipboard.writeText(task==='copy'?current.notes[Number(b.dataset.idx)].text:current.title+'\n\n'+current.notes.map(m=>(m.role==='user'?t('me'):names[current.source])+'\n'+m.text).join('\n\n'))
   toast(t('copied'));break
- case 'bulk':panel(t('bulk.title',{n:total}),'<p class="hint">'+t('bulk.body',{migration:t('nav.migration')})+'</p><button class="link" data-do="help" data-guide="export">'+t('bulk.guide')+'</button><button class="secondary" data-do="geminiExport">'+t('bulk.toGemini')+'</button><footer><button class="secondary" data-do="close">'+t('cancel')+'</button><button class="primary" data-do="download">'+t('bulk.download')+'</button></footer>');break
+ case 'batch':await batchImport();break
+ case 'bulk':panel(t('header.bulk'),'<button class="primary" data-do="batch">'+t('batch.title')+'</button><h3>'+t('bulk.title',{n:total})+'</h3>'+'<p class="hint">'+t('bulk.body',{migration:t('nav.migration')})+'</p><button class="link" data-do="help" data-guide="export">'+t('bulk.guide')+'</button><button class="secondary" data-do="gravityExport">'+t('gravity.title')+'</button><button class="secondary" data-do="geminiExport">'+t('bulk.toGemini')+'</button><footer><button class="secondary" data-do="close">'+t('cancel')+'</button><button class="primary" data-do="download">'+t('bulk.download')+'</button></footer>');break
  case 'download':case 'single':{
   modal.close();toast(t('download.preparing'),'loading')
   const single=task==='single'

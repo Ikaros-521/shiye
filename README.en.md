@@ -13,7 +13,9 @@ A local archive for your ChatGPT, Gemini and Codex conversations: double-click t
 - Runs out of the box: Windows and macOS builds bundle the Node runtime
 - Local storage: conversations live in an on-device SQLite archive; nothing is uploaded
 - Find and read: browse by source, full-text search across titles and content
+- **Bulk import / export → Import into another tool** lets you select conversations, projects or all filtered results. Choose Codex, Claude Code, ZCode or WorkBuddy, then set a default folder or choose folders per project. Each conversation gets a separate session. Repeating a batch skips unchanged copies in the same folder.
 - Star and export: mark what matters, bulk export to Markdown or Gemini-compatible JSON
+- Antigravity: sync local logs or import `transcript.jsonl`, `transcript_full.jsonl` or a ZIP of logs. Copy the Q&A from Continue session or attach the exported `context.md` to a new chat.
 - Codex sync: read local Codex sessions in one click, grouped by project and type
 - File import: ChatGPT / Gemini export files, including Google Takeout archives
 - Gemini browser extension: export the current account's Gemini conversations from the browser

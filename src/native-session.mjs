@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import {homedir} from 'node:os'
 import {join,isAbsolute} from 'node:path'
-import {codexHome} from './codex-index.mjs'
+import {codexHome,registerCodex} from './codex-index.mjs'
 import {createZCodeSession} from './zcode-index.mjs'
 import {createWorkBuddySession} from './workbuddy-index.mjs'
 import {notice} from './ui/i18n.mjs'
@@ -83,5 +83,14 @@ export function createSession(target,folder,thread){
   fs.linkSync(temp,file)
  }catch{throw notice('session.saveFailed')}
  finally{if(owned)try{fs.unlinkSync(temp)}catch{}}
- return {id,file,cwd,command:(codex?'codex resume ':'claude --resume ')+id}
+ let warning
+ if(codex){
+  try{
+   if(!registerCodex({id,file,cwd,title,notes,now}))warning=notice('session.noIndex').message
+  }catch{
+   fs.unlinkSync(file)
+   throw notice('session.indexFailed')
+  }
+ }
+ return {id,file,cwd,warning,command:(codex?'codex resume ':'claude --resume ')+id}
 }

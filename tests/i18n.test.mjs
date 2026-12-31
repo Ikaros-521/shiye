@@ -38,10 +38,11 @@ test('English and 简体中文 expose the same keys, and every key the code asks
  }
  // Keys used inside i18n.mjs itself or carried across modules by a variable.
  for(const k of ['codex.indexWarning','guide.export.name','time.unknown'])used.add(k)
+ for(const m of read('ui/app.js').matchAll(/\blabel\('([a-zA-Z]+)'/g))used.add('batch.'+m[1])
  // Keys composed at run time: guide topics, pane names, the static page, and the labels stored in archives.
- for(const topic of ['gemini','chatgpt','codex','zcode','workbuddy','export']){
+ for(const topic of ['gemini','chatgpt','codex','zcode','workbuddy','antigravity','export']){
   for(const suffix of ['title','trouble'])used.add('guide.'+topic+'.'+suffix)
-  for(let i=1;i<=(['codex','zcode','workbuddy'].includes(topic)?3:4);i++)for(const part of ['t','b'])used.add('guide.'+topic+'.s'+i+part)
+  for(let i=1;i<=(['codex','zcode','workbuddy','antigravity'].includes(topic)?3:4);i++)for(const part of ['t','b'])used.add('guide.'+topic+'.s'+i+part)
  }
  for(const pane of ['nav','list','reader'])used.add('panels.'+pane)
  for(const m of read('ui/index.html').matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g))used.add(m[1])
