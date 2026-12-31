@@ -63,10 +63,18 @@ jobs:
           python3 - <<'PY'
           import zipfile
           src = zipfile.ZipFile('Shiye-macOS-arm64.zip')
+          infos = src.infolist()
+          data = {i.filename: src.read(i.filename) for i in infos}
           with zipfile.ZipFile('Shiye-macOS-arm64.tmp.zip', 'w') as out:
-              for info in src.infolist():
-                  info.flag_bits |= 0x800
-                  out.writestr(info, src.read(info.filename))
+              for i in infos:
+                  old = i.filename
+                  try:
+                      # zipfile fell back to cp437 for unflagged names; undo it to recover the UTF-8 name.
+                      i.filename = old.encode('cp437').decode('utf-8')
+                  except (UnicodeEncodeError, UnicodeDecodeError):
+                      pass
+                  i.flag_bits |= 0x800
+                  out.writestr(i, data[old])
           PY
           mv Shiye-macOS-arm64.tmp.zip Shiye-macOS-arm64.zip
       - uses: actions/upload-artifact@v4
