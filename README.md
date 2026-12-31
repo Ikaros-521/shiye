@@ -4,6 +4,10 @@
 
 把 ChatGPT、Gemini 和 Codex 的历史对话收进同一个本地档案：双击启动，随时搜索、阅读、收藏和导出，不需要终端、路径配置或安装任何依赖。
 
+| 主界面 | Gemini 导出扩展 |
+|---|---|
+| <img src="docs/screenshot-web.png" width="480" alt="拾页主界面"> | <img src="docs/screenshot-extension.png" width="480" alt="Gemini 导出扩展"> |
+
 ## 功能
 
 - 双击即用：Windows 与 macOS 发行包自带 Node 运行时，无需预装环境

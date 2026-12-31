@@ -4,6 +4,10 @@
 
 A local archive for your ChatGPT, Gemini and Codex conversations: double-click to launch, then search, read, star and export them at any time — no terminal, no path setup, no dependencies to install.
 
+| Main window | Gemini export extension |
+|---|---|
+| <img src="docs/screenshot-web.png" width="480" alt="Shiye main window"> | <img src="docs/screenshot-extension.png" width="480" alt="Gemini export extension"> |
+
 ## Features
 
 - Runs out of the box: Windows and macOS builds bundle the Node runtime
