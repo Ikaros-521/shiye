@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and publish (e.g. v1.8.0); must already exist'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  extension:
+    name: Browser extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python build_extension.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shiye-Gemini
+          path: Shiye-Gemini.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python build-windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shiye-Windows
+          path: 拾页-Windows-x64.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS Apple Silicon
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: ./build.sh
+      # Finder preserves bundle metadata; a plain zip of the .app breaks code-signing on download.
+      - run: ditto -c -k --sequesterRsrc --keepParent 拾页.app 拾页-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shiye-macOS
+          path: 拾页-macOS-arm64.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish
+    needs: [extension, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      # A tag push publishes right away; a manual run targets the tag it was given.
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Changelog
+        run: |
+          prev=$(git describe --tags --abbrev=0 "${{ steps.tag.outputs.name }}^" 2>/dev/null || true)
+          if [ -n "$prev" ]; then
+            {
+              printf '## 变更 / Changes\n\n'
+              git log --pretty='- %s (%h)' "$prev".."${{ steps.tag.outputs.name }}"
+            } > notes.md
+          else
+            printf '拾页 Shiye 的首个发布版本。\n' > notes.md
+          fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: 拾页 ${{ steps.tag.outputs.name }}
+          body_path: notes.md
+          files: |
+            dist/Shiye-Gemini.zip
+            dist/拾页-Windows-x64.zip
+            dist/拾页-macOS-arm64.zip
+          fail_on_unmatched_files: true
+      - name: SHA-256 sums
+        run: cd dist && sha256sum Shiye-Gemini.zip 拾页-Windows-x64.zip 拾页-macOS-arm64.zip > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          files: dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true

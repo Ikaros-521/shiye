@@ -16,6 +16,18 @@
 - 备份与迁移：跨平台 `.shiye` 备份包，可自定义存储位置
 - 界面默认简体中文，一键切换 English
 
+## 下载
+
+前往 [Releases](https://github.com/Ikaros-521/shiye/releases) 获取最新版本，每个 Release 都附带 `SHA256SUMS.txt`：
+
+| 文件 | 平台 | 使用方式 |
+|---|---|---|
+| `拾页-Windows-x64.zip` | Windows 11 x64 | 解压后双击「启动拾页.cmd」 |
+| `拾页-macOS-arm64.zip` | macOS 14+ Apple Silicon | 解压后将 `拾页.app` 拖入「应用程序」 |
+| `Shiye-Gemini.zip` | Chrome 浏览器扩展 | 「管理扩展 → 开发者模式」中加载 |
+
+两个桌面包都自带 Node 运行时，无需预装任何环境。
+
 ## 构建与使用
 
 ### Windows（x64）
@@ -53,6 +65,16 @@ python build_extension.py
 ```bash
 node --no-warnings --test "tests/*.test.mjs"
 ```
+
+### 发布
+
+推送 `v*` 形式的 tag 即可触发自动构建并发布 Release：
+
+```bash
+git tag v1.8.0 && git push origin v1.8.0
+```
+
+也可以在 Actions 页面手动运行「Release」工作流并指定已存在的 tag。
 
 ## 致谢
 

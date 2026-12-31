@@ -16,6 +16,18 @@ A local archive for your ChatGPT, Gemini and Codex conversations: double-click t
 - Backup and migration: cross-platform `.shiye` archives, with a configurable storage location
 - Interface defaults to 简体中文 and switches to English in one click
 
+## Download
+
+Grab the latest build from [Releases](https://github.com/Ikaros-521/shiye/releases); every release ships a `SHA256SUMS.txt`:
+
+| File | Platform | How to use |
+|---|---|---|
+| `拾页-Windows-x64.zip` | Windows 11 x64 | Unzip and double-click `启动拾页.cmd` |
+| `拾页-macOS-arm64.zip` | macOS 14+ Apple Silicon | Unzip and drag `拾页.app` into Applications |
+| `Shiye-Gemini.zip` | Chrome extension | Load under Extensions → Developer mode |
+
+Both desktop packages bundle the Node runtime; nothing needs to be installed.
+
 ## Build and run
 
 ### Windows (x64)
@@ -53,6 +65,16 @@ No npm dependencies; requires Node.js 24+ (built-in `node:sqlite`).
 ```bash
 node --no-warnings --test "tests/*.test.mjs"
 ```
+
+### Releasing
+
+Pushing a `v*` tag builds and publishes a Release automatically:
+
+```bash
+git tag v1.8.0 && git push origin v1.8.0
+```
+
+Alternatively, run the "Release" workflow from the Actions tab and name an existing tag.
 
 ## Acknowledgements
 
