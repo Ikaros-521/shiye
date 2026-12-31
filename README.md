@@ -22,8 +22,8 @@
 
 | 文件 | 平台 | 使用方式 |
 |---|---|---|
-| `拾页-Windows-x64.zip` | Windows 11 x64 | 解压后双击「启动拾页.cmd」 |
-| `拾页-macOS-arm64.zip` | macOS 14+ Apple Silicon | 解压后将 `拾页.app` 拖入「应用程序」 |
+| `Shiye-Windows-x64.zip` | Windows 11 x64 | 解压后双击「启动拾页.cmd」 |
+| `Shiye-macOS-arm64.zip` | macOS 14+ Apple Silicon | 解压后将 `拾页.app` 拖入「应用程序」 |
 | `Shiye-Gemini.zip` | Chrome 浏览器扩展 | 「管理扩展 → 开发者模式」中加载 |
 
 两个桌面包都自带 Node 运行时，无需预装任何环境。

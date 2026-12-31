@@ -38,10 +38,12 @@ jobs:
         with:
           python-version: '3.x'
       - run: python build-windows.py
+      # GitHub strips non-ASCII characters from asset names, so publish under an English name.
+      - run: mv 拾页-Windows-x64.zip Shiye-Windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Shiye-Windows
-          path: 拾页-Windows-x64.zip
+          path: Shiye-Windows-x64.zip
           if-no-files-found: error
 
   macos:
@@ -54,11 +56,11 @@ jobs:
           node-version: '24'
       - run: ./build.sh
       # Finder preserves bundle metadata; a plain zip of the .app breaks code-signing on download.
-      - run: ditto -c -k --sequesterRsrc --keepParent 拾页.app 拾页-macOS-arm64.zip
+      - run: ditto -c -k --sequesterRsrc --keepParent 拾页.app Shiye-macOS-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Shiye-macOS
-          path: 拾页-macOS-arm64.zip
+          path: Shiye-macOS-arm64.zip
           if-no-files-found: error
 
   release:
@@ -100,11 +102,11 @@ jobs:
           body_path: notes.md
           files: |
             dist/Shiye-Gemini.zip
-            dist/拾页-Windows-x64.zip
-            dist/拾页-macOS-arm64.zip
+            dist/Shiye-Windows-x64.zip
+            dist/Shiye-macOS-arm64.zip
           fail_on_unmatched_files: true
       - name: SHA-256 sums
-        run: cd dist && sha256sum Shiye-Gemini.zip 拾页-Windows-x64.zip 拾页-macOS-arm64.zip > SHA256SUMS.txt
+        run: cd dist && sha256sum Shiye-Gemini.zip Shiye-Windows-x64.zip Shiye-macOS-arm64.zip > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.name }}

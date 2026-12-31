@@ -22,8 +22,8 @@ Grab the latest build from [Releases](https://github.com/Ikaros-521/shiye/releas
 
 | File | Platform | How to use |
 |---|---|---|
-| `拾页-Windows-x64.zip` | Windows 11 x64 | Unzip and double-click `启动拾页.cmd` |
-| `拾页-macOS-arm64.zip` | macOS 14+ Apple Silicon | Unzip and drag `拾页.app` into Applications |
+| `Shiye-Windows-x64.zip` | Windows 11 x64 | Unzip and double-click `启动拾页.cmd` |
+| `Shiye-macOS-arm64.zip` | macOS 14+ Apple Silicon | Unzip and drag `拾页.app` into Applications |
 | `Shiye-Gemini.zip` | Chrome extension | Load under Extensions → Developer mode |
 
 Both desktop packages bundle the Node runtime; nothing needs to be installed.
