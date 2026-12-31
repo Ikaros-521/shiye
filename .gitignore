@@ -1,0 +1,13 @@
+# Build outputs
+/Shiye-Gemini.zip
+/拾页-Windows-x64.zip
+/*.app/
+
+# Unpacked release bundles
+/app/
+/启动拾页.cmd
+
+# Tooling
+__pycache__/
+node_modules/
+.DS_Store

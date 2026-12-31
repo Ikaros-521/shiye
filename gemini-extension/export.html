@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiye · Export Gemini conversations</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="export.js"></script>
+</head>
+<body>
+<header><img src="icon.svg" width="34" height="34" alt="">Shiye<span data-i18n="brandTagline">对话档案</span><button id="lang" type="button" lang="en">English</button></header>
+<main>
+<h1 data-i18n="h1">导出 Gemini 对话</h1>
+<p><span data-i18n="introStart">先在这个浏览器里</span><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" data-i18n="openGemini">打开 Gemini</a><span data-i18n="introEnd">，核对默认账号。若登录了多个账号，建议在仅登录目标账号的浏览器配置中操作。</span></p>
+<section>
+ <h2 id="heading" data-i18n="ready">准备导出</h2>
+ <p id="status" role="status" data-i18n="statusIdle">点击后才会读取可访问的历史对话。请保持此页面打开，完成后下载 JSON 文件。</p>
+ <progress id="progress" hidden data-i18n-aria="progressLabel" aria-label="读取进度"></progress>
+ <div><button id="start" data-i18n="start">开始读取对话</button><a id="save" download="gemini-conversations.json" hidden data-i18n="save">下载 JSON</a><button id="stop" hidden data-i18n="stop">停止读取</button></div>
+</section>
+<h2 data-i18n="howTitle">怎样导入拾页？</h2>
+<p><span data-i18n="howStart">打开拾页，点「添加对话」，在 Gemini 旁点「导入文件」，选择刚下载的</span> <code>gemini-conversations.json</code><span data-i18n="howEnd">。重复导入同一会话会按编号更新。</span></p>
+<p class="note" data-i18n="note">只导出问答文字，不含附件。文件没有加密，请妥善保管。关闭本页后，尚未下载的结果会清除。</p>
+</main>
+</body>
+</html>

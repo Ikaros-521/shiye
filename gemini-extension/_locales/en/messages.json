@@ -1,0 +1,122 @@
+{
+  "extName": {
+    "message": "Shiye · Gemini Export"
+  },
+  "extDescription": {
+    "message": "Reads Gemini conversations from this browser's default account on request and exports a JSON file that Shiye can import."
+  },
+  "extAction": {
+    "message": "Open Shiye Gemini Export"
+  },
+  "title": {
+    "message": "Shiye · Export Gemini conversations"
+  },
+  "brandTagline": {
+    "message": "AI chat archive"
+  },
+  "switchToZh": {
+    "message": "简体中文"
+  },
+  "switchToEn": {
+    "message": "English"
+  },
+  "h1": {
+    "message": "Export Gemini conversations"
+  },
+  "introStart": {
+    "message": "First "
+  },
+  "openGemini": {
+    "message": "open Gemini"
+  },
+  "introEnd": {
+    "message": " in this browser and check the default account. If several accounts are signed in, use a browser profile with only the target account."
+  },
+  "ready": {
+    "message": "Ready to export"
+  },
+  "statusIdle": {
+    "message": "Nothing is read until you click. Keep this page open and download the JSON file when it finishes."
+  },
+  "progressLabel": {
+    "message": "Reading progress"
+  },
+  "start": {
+    "message": "Start reading"
+  },
+  "save": {
+    "message": "Download JSON"
+  },
+  "stop": {
+    "message": "Stop reading"
+  },
+  "howTitle": {
+    "message": "How do I import into Shiye?"
+  },
+  "howStart": {
+    "message": "Open Shiye, click “Add conversations”, click “Import file” next to Gemini and choose the downloaded"
+  },
+  "howEnd": {
+    "message": ". Importing the same conversation again updates it by ID."
+  },
+  "note": {
+    "message": "Only the question and answer text is exported; attachments are not included. The file is not encrypted, so keep it safe. Results that were not downloaded are cleared when this page closes."
+  },
+  "stopping": {
+    "message": "Stopping"
+  },
+  "stoppingBody": {
+    "message": "Waiting for the current request to finish; completed batches can still be downloaded."
+  },
+  "readingList": {
+    "message": "Reading the conversation list"
+  },
+  "keepOpen": {
+    "message": "Keep this page open."
+  },
+  "reading": {
+    "message": "Reading conversations"
+  },
+  "progress": {
+    "message": "Checked $1 of $2 conversations."
+  },
+  "again": {
+    "message": "Read again"
+  },
+  "stopped": {
+    "message": "Stopped"
+  },
+  "stoppedBody": {
+    "message": "No complete batch can be downloaded yet."
+  },
+  "loginTitle": {
+    "message": "Sign in to Gemini first"
+  },
+  "loginBody": {
+    "message": "Open Gemini in this browser, sign in, then come back and try again."
+  },
+  "incompleteTitle": {
+    "message": "Reading did not finish"
+  },
+  "incompleteBody": {
+    "message": "Make sure the Gemini website opens normally. After confirming you are signed in and the history is visible, try again later."
+  },
+  "noneTitle": {
+    "message": "No text conversations were read"
+  },
+  "noneBody": {
+    "message": "Check the default account and its history. If conversations exist on the web, a change in the interface may prevent the extension from reading them."
+  },
+  "partialTitle": {
+    "message": "Only some conversations can be downloaded"
+  },
+  "readyTitle": {
+    "message": "Ready to download"
+  },
+  "readyPartial": {
+    "message": "Found $1 conversations, $2 prepared. Conversations that were not finished or had no text are not in the file. Download what was read; you can try again later."
+  },
+  "readyDone": {
+    "message": "Found $1 conversations, $2 prepared. Download the file, then go back to Shiye and import it."
+  }
+}

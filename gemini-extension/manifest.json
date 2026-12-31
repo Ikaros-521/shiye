@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.0.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "zh_CN",
+  "host_permissions": ["https://gemini.google.com/*"],
+  "background": {"service_worker": "open.js"},
+  "action": {"default_title": "__MSG_extAction__"},
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://gemini.google.com; base-uri 'none'; frame-ancestors 'none'"
+  }
+}

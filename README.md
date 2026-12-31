@@ -1,0 +1,64 @@
+# 拾页 Shiye
+
+**[English](README.en.md)**
+
+把 ChatGPT、Gemini 和 Codex 的历史对话收进同一个本地档案：双击启动，随时搜索、阅读、收藏和导出，不需要终端、路径配置或安装任何依赖。
+
+## 功能
+
+- 双击即用：Windows 与 macOS 发行包自带 Node 运行时，无需预装环境
+- 本地存档：对话保存在本机 SQLite 档案库中，不上传、不联网同步
+- 检索与阅读：按来源浏览，全文搜索标题与内容，直达出处
+- 收藏与导出：标记重要对话，批量导出为 Markdown 或 Gemini 兼容 JSON
+- Codex 同步：一键读取本机 Codex 会话，自动按项目和类型分组
+- 文件导入：支持 ChatGPT / Gemini 导出文件，以及 Google Takeout 压缩包
+- Gemini 浏览器扩展：在浏览器里一键导出当前账号的 Gemini 对话
+- 备份与迁移：跨平台 `.shiye` 备份包，可自定义存储位置
+- 界面默认简体中文，一键切换 English
+
+## 构建与使用
+
+### Windows（x64）
+
+```bash
+python build-windows.py
+```
+
+生成 `拾页-Windows-x64.zip`，解压后双击「启动拾页.cmd」即可。构建需要 Python 3 与网络（自动下载并校验 Node.js 运行时）。
+
+### macOS（Apple Silicon）
+
+```bash
+./build.sh
+```
+
+生成 `拾页.app`。构建机需要 Xcode 命令行工具（`swiftc`、`codesign`）和 `node`。
+
+### Gemini 浏览器扩展
+
+```bash
+python build_extension.py
+```
+
+生成 `Shiye-Gemini.zip`，在 Chrome 的「管理扩展 - 开发者模式」中加载该压缩包。扩展默认显示简体中文，可切换 English。
+
+## 从 hstry 导入
+
+如果你已经在使用 [hstry](https://github.com/byteowlz/hstry)，可以在「数据与设置」中把已有资料库的对话一键复制进拾页，原资料库保持不变。没有 hstry 也可以直接使用拾页的所有功能。
+
+## 开发
+
+无 npm 依赖，需要 Node.js 24+（使用内置 `node:sqlite`）。
+
+```bash
+node --no-warnings --test "tests/*.test.mjs"
+```
+
+## 致谢
+
+- **[hstry](https://github.com/byteowlz/hstry)** — 对话解析适配器源自该项目，感谢 hstry 的开源与启发。
+- [Node.js](https://nodejs.org/) — 发行包内置的运行时。
+
+## 许可
+
+[MIT](LICENSE)

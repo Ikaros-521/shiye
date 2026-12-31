@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiye · AI chat archive</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<aside id="navigation">
+ <div class="brand"><img src="/icon.svg" alt=""><strong data-i18n="app.name">拾页</strong><span data-i18n="app.tagline">对话档案</span></div>
+ <button class="primary add" data-do="add" data-icon="plus" data-i18n="nav.add">添加对话</button>
+ <div class="scopes">
+ <nav data-i18n-aria="nav.scopes" aria-label="对话范围" id="folders"></nav>
+ <h2 data-i18n="nav.sources">对话来源</h2>
+ <nav data-i18n-aria="nav.filterPlatform" aria-label="按平台筛选" id="sources"></nav>
+ <div id="classification" hidden>
+  <h2 data-i18n="nav.codexGroups">Codex 分类</h2>
+  <nav data-i18n-aria="nav.filterGroups" aria-label="按会话类型和项目筛选" id="groups"></nav>
+ </div>
+ </div>
+ <div class="foot">
+ <div class="sync-line"><button data-do="sync" data-icon="sync"><span data-i18n="nav.sync">同步 Codex</span></button><button class="square" data-do="report" data-icon="report" data-i18n-title="nav.syncDetails" data-i18n-aria="nav.syncDetails" title="上次同步详情" aria-label="上次同步详情" hidden></button></div>
+ <button data-do="settings" data-icon="settings"><span data-i18n="nav.settings">数据与设置</span></button>
+ <button data-do="migration" data-icon="archive"><span data-i18n="nav.migration">备份与迁移</span></button>
+ <button data-do="location" data-icon="folder"><span data-i18n="nav.location">存储位置</span></button>
+ <button class="local" data-do="lang" data-icon="globe" data-i18n-title="lang.current" data-i18n-aria="lang.current" title="语言：简体中文"><span data-i18n="lang.switch">English</span></button>
+ </div>
+</aside>
+<div class="divider" data-resize="nav" role="separator" tabindex="0" aria-orientation="vertical" data-i18n-aria="divider.nav" aria-label="调整侧栏宽度" aria-controls="navigation" aria-valuemin="190" data-i18n-title="divider.navTitle" title="左右拖动调整侧栏宽度，双击恢复默认宽度" hidden></div>
+<div class="scrim" data-do="menu"></div>
+<main>
+ <header>
+  <button class="square toggle" data-i18n-aria="header.menu" aria-label="打开侧栏" data-do="menu" data-icon="menu"></button>
+  <div class="panels" role="group" data-i18n-aria="header.panes" aria-label="显示或收起分栏" hidden>
+   <button class="square" data-pane="nav" aria-controls="navigation" data-icon="panelLeft"></button>
+   <button class="square" data-pane="list" aria-controls="library" data-icon="panelCenter"></button>
+   <button class="square" data-pane="reader" aria-controls="reader" data-icon="panelRight"></button>
+  </div>
+  <label class="search"><span data-icon="search"></span><input id="query" type="search" maxlength="250" autocomplete="off" data-i18n-placeholder="search.placeholder" placeholder="搜索标题或对话内容" data-i18n-aria="search.placeholder" aria-label="搜索标题或对话内容"><kbd>⌘ K</kbd></label>
+  <button class="manual" data-do="help" data-icon="help" data-i18n-aria="header.guide" aria-label="使用教程" data-i18n-title="header.guide" title="使用教程"><span data-i18n="header.guide">使用教程</span></button>
+  <button class="secondary" data-do="bulk" data-i18n-aria="header.bulk" aria-label="批量导出" data-icon="export" id="bulk"><span data-i18n="header.bulk">批量导出</span></button>
+ </header>
+ <div id="workspace">
+  <section id="library">
+   <div class="bar"><h1 id="name" data-i18n="nav.all">全部对话</h1><span id="total"></span><button id="sort" data-do="sort" data-icon="sort"><span data-i18n="list.sortNewest">最新优先</span></button></div>
+   <p id="groupNote" data-i18n="groups.note" hidden>包括 AI 创建的会话、子任务、自动任务和以前保存的内部审核。默认搜索不含这些记录。</p>
+   <div id="list"></div>
+  </section>
+  <div class="divider" data-resize="list" role="separator" tabindex="0" aria-orientation="vertical" data-i18n-aria="divider.list" aria-label="调整对话列表宽度" aria-controls="library" aria-valuemin="260" data-i18n-title="divider.listTitle" title="左右拖动调整对话列表宽度，双击恢复默认宽度" hidden></div>
+  <article id="reader"></article>
+  <section id="empty" hidden></section>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input id="backupPicker" type="file" accept=".shiye" hidden>
+<input id="picker" type="file" accept=".zip,.json" multiple hidden>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "extName": {
+    "message": "拾页 · Gemini 导出"
+  },
+  "extDescription": {
+    "message": "手动读取当前浏览器默认账号的 Gemini 对话，导出可由拾页导入的 JSON 文件。"
+  },
+  "extAction": {
+    "message": "打开拾页 Gemini 导出"
+  },
+  "title": {
+    "message": "拾页 · 导出 Gemini 对话"
+  },
+  "brandTagline": {
+    "message": "对话档案"
+  },
+  "switchToZh": {
+    "message": "简体中文"
+  },
+  "switchToEn": {
+    "message": "English"
+  },
+  "h1": {
+    "message": "导出 Gemini 对话"
+  },
+  "introStart": {
+    "message": "先在这个浏览器里"
+  },
+  "openGemini": {
+    "message": "打开 Gemini"
+  },
+  "introEnd": {
+    "message": "，核对默认账号。若登录了多个账号，建议在仅登录目标账号的浏览器配置中操作。"
+  },
+  "ready": {
+    "message": "准备导出"
+  },
+  "statusIdle": {
+    "message": "点击后才会读取可访问的历史对话。请保持此页面打开，完成后下载 JSON 文件。"
+  },
+  "progressLabel": {
+    "message": "读取进度"
+  },
+  "start": {
+    "message": "开始读取对话"
+  },
+  "save": {
+    "message": "下载 JSON"
+  },
+  "stop": {
+    "message": "停止读取"
+  },
+  "howTitle": {
+    "message": "怎样导入拾页？"
+  },
+  "howStart": {
+    "message": "打开拾页，点「添加对话」，在 Gemini 旁点「导入文件」，选择刚下载的"
+  },
+  "howEnd": {
+    "message": "。重复导入同一会话会按编号更新。"
+  },
+  "note": {
+    "message": "只导出问答文字，不含附件。文件没有加密，请妥善保管。关闭本页后，尚未下载的结果会清除。"
+  },
+  "stopping": {
+    "message": "正在停止"
+  },
+  "stoppingBody": {
+    "message": "等待当前请求结束，已完成的批次仍可下载。"
+  },
+  "readingList": {
+    "message": "正在读取会话列表"
+  },
+  "keepOpen": {
+    "message": "请保持此页打开。"
+  },
+  "reading": {
+    "message": "正在读取对话"
+  },
+  "progress": {
+    "message": "已检查 $1 / $2 条会话。"
+  },
+  "again": {
+    "message": "重新读取"
+  },
+  "stopped": {
+    "message": "已停止"
+  },
+  "stoppedBody": {
+    "message": "还没有完整批次可下载。"
+  },
+  "loginTitle": {
+    "message": "请先登录 Gemini"
+  },
+  "loginBody": {
+    "message": "在同一浏览器打开 Gemini 并登录，再回到这里重试。"
+  },
+  "incompleteTitle": {
+    "message": "读取未完成"
+  },
+  "incompleteBody": {
+    "message": "请确认 Gemini 网页能正常打开。确认已登录且能看到历史记录后，请稍后重试。"
+  },
+  "noneTitle": {
+    "message": "未读到文字对话"
+  },
+  "noneBody": {
+    "message": "请核对默认账号和历史记录。若网页上有对话，可能是接口变化导致插件无法读取。"
+  },
+  "partialTitle": {
+    "message": "仅部分会话可下载"
+  },
+  "readyTitle": {
+    "message": "可以下载了"
+  },
+  "readyPartial": {
+    "message": "检测到 $1 条会话，已整理 $2 条。未完成或没有文字的会话未包含在文件中。请先下载已读部分，稍后可重试。"
+  },
+  "readyDone": {
+    "message": "检测到 $1 条会话，已整理 $2 条。请下载文件，再回到拾页导入。"
+  }
+}
